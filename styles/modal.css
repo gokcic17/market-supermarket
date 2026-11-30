@@ -1,0 +1,539 @@
+/* ==========================================================================
+   modal.css: 商品詳細モーダル・SVGグラフコンテナ・解説カード・波及マップ
+   ========================================================================== */
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(35, 33, 41, 0.65);
+  backdrop-filter: blur(3px);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.modal-backdrop[hidden] {
+  display: none;
+}
+
+.modal-dialog {
+  width: 100%;
+  max-width: 880px;
+  max-height: 92vh;
+  background: #FFFDF7;
+  border: 3px solid var(--border-dark);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: modalPopIn 0.18s ease-out;
+}
+
+@keyframes modalPopIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+/* モーダルトップバー */
+.modal-top-bar {
+  background: #F4EFE6;
+  padding: 10px 16px;
+  border-bottom: 2.5px solid var(--border-dark);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.modal-nav-left {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.modal-back-btn {
+  background: var(--pop-yellow);
+  border: 2px solid var(--border-dark);
+  border-radius: var(--radius-pill);
+  padding: 4px 12px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--text-main);
+  box-shadow: 1.5px 2px 0 var(--border-dark);
+}
+
+.modal-back-btn:hover {
+  background: #FDE047;
+}
+
+.modal-breadcrumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.crumb-tag {
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  background: #FFFFFF;
+  border: 1.5px solid var(--border-light);
+  color: var(--text-sub);
+}
+
+.modal-close-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  border: 2px solid var(--border-dark);
+  font-size: 1rem;
+  font-weight: 900;
+  color: var(--text-main);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-close-btn:hover {
+  background: #FFE4E6;
+  color: #E11D48;
+}
+
+.modal-scroll-area {
+  padding: 18px 22px 24px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* 商品ヘッダー */
+.modal-item-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.modal-ticker-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+.modal-ticker {
+  font-family: monospace;
+  font-size: 0.82rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: #EAE5D9;
+  color: var(--text-sub);
+}
+
+.modal-importance {
+  font-size: 0.9rem;
+  color: #F59E0B;
+  letter-spacing: 0.05em;
+}
+
+.modal-item-name {
+  margin: 0 0 4px;
+  font-size: 1.5rem;
+  font-weight: 900;
+}
+
+.modal-pop-comment {
+  margin: 0;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text-sub);
+}
+
+.modal-seal-wrap {
+  position: relative;
+  flex-shrink: 0;
+  padding-top: 6px;
+}
+
+.modal-pop-seal {
+  position: static;
+  display: inline-block;
+  font-size: 0.88rem;
+  padding: 5px 14px;
+}
+
+/* 価格＆騰落サマリーパネル */
+.modal-price-panel {
+  background: #FFFFFF;
+  border: 2px solid var(--border-dark);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.modal-main-price-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.modal-price-caption {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--text-sub);
+  background: #F4EFE6;
+  padding: 2px 8px;
+  border-radius: 6px;
+}
+
+.modal-price-jpy {
+  font-size: 1.95rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-main);
+}
+
+.modal-price-raw {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text-sub);
+  font-variant-numeric: tabular-nums;
+}
+
+.modal-changes-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.period-change-card {
+  background: #FAF8F3;
+  border: 1.5px solid var(--border-light);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  text-align: center;
+}
+
+.period-change-label {
+  display: block;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--text-sub);
+  margin-bottom: 2px;
+}
+
+.period-change-val {
+  font-size: 1.02rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+.period-change-val.is-up {
+  color: #E11D48;
+}
+
+.period-change-val.is-down {
+  color: #0284C7;
+}
+
+.period-change-val.is-flat {
+  color: var(--text-sub);
+}
+
+/* 1年レンジバー */
+.modal-range-box {
+  background: #FAF8F3;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border-light);
+}
+
+.range-labels {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.78rem;
+  color: var(--text-sub);
+  margin-bottom: 6px;
+}
+
+.range-title {
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+.range-track {
+  position: relative;
+  height: 10px;
+  background: linear-gradient(90deg, #67E8F9 0%, #FDE68A 50%, #FDA4AF 100%);
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--border-dark);
+}
+
+.range-pin {
+  position: absolute;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  background: var(--border-dark);
+  border: 3px solid #FFFFFF;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+}
+
+/* ==========================================================================
+   SVGグラフコンテナ
+   ========================================================================== */
+.modal-chart-section {
+  background: #FFFFFF;
+  border: 2px solid var(--border-dark);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+}
+
+.chart-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.section-subtitle {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 900;
+}
+
+.chart-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.chart-period-tabs {
+  display: inline-flex;
+  background: #F4EFE6;
+  padding: 3px;
+  border-radius: var(--radius-pill);
+}
+
+.chart-tab-btn {
+  border: none;
+  background: transparent;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--text-sub);
+}
+
+.chart-tab-btn.active {
+  background: var(--border-dark);
+  color: #FFFFFF;
+}
+
+.chart-toggle-btn {
+  border: 1.5px solid var(--border-light);
+  background: #FFFFFF;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: var(--text-sub);
+}
+
+.chart-toggle-btn.active {
+  background: #FEF3C7;
+  border-color: #D97706;
+  color: #92400E;
+}
+
+.svg-chart-container {
+  position: relative;
+  width: 100%;
+  min-height: 250px;
+  background: #FFFDF9;
+  border: 1.5px solid var(--border-light);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.svg-chart-container svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.chart-tooltip {
+  position: absolute;
+  pointer-events: none;
+  background: rgba(35, 33, 41, 0.94);
+  color: #FFFFFF;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 0.76rem;
+  line-height: 1.4;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  z-index: 10;
+  white-space: nowrap;
+  transform: translate(-50%, -110%);
+}
+
+/* ==========================================================================
+   商品解説＆経済的意義カード
+   ========================================================================== */
+.modal-edu-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.edu-card {
+  border: 2px solid var(--border-dark);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+}
+
+.edu-summary {
+  background: #F0F9FF;
+}
+
+.edu-importance {
+  background: #FFFBEB;
+}
+
+.edu-card-header {
+  font-size: 0.86rem;
+  font-weight: 900;
+  margin-bottom: 6px;
+  color: var(--text-main);
+}
+
+.edu-card p {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--text-main);
+  line-height: 1.6;
+}
+
+/* ==========================================================================
+   波及マップ（関連商品リンク）
+   ========================================================================== */
+.modal-ripple-section {
+  background: #F8F4EA;
+  border: 2px solid var(--border-dark);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+}
+
+.ripple-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.ripple-header h3 {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 900;
+}
+
+.ripple-hint {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--text-sub);
+}
+
+.modal-ripple-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ripple-link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #FFFFFF;
+  border: 2px solid var(--border-dark);
+  border-radius: var(--radius-md);
+  padding: 8px 12px;
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: var(--text-main);
+  box-shadow: 2px 2px 0 var(--border-dark);
+  transition: transform 0.14s ease, background-color 0.14s ease;
+}
+
+.ripple-link-btn:hover {
+  transform: translateY(-2px);
+  background: var(--pop-yellow);
+}
+
+.ripple-floor-pill {
+  font-size: 0.68rem;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: #EAE5D9;
+  color: var(--text-sub);
+}
+
+.ripple-change-tag {
+  font-size: 0.76rem;
+  font-weight: 900;
+  padding: 2px 6px;
+  border-radius: var(--radius-pill);
+}
+
+.ripple-change-tag.is-up {
+  background: #FFE4E6;
+  color: #BE123C;
+}
+
+.ripple-change-tag.is-down {
+  background: #CFFAFE;
+  color: #0369A1;
+}
+
+.ripple-change-tag.is-flat {
+  background: #F3F4F6;
+  color: #4B5563;
+}
+
+@media (max-width: 680px) {
+  .modal-changes-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .modal-edu-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .modal-item-name {
+    font-size: 1.25rem;
+  }
+}

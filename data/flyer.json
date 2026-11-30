@@ -1,0 +1,192 @@
+{
+  "updated_at": "2026-11-30 23:00:02 JST",
+  "is_weekend_mode": false,
+  "daily_top3": [
+    {
+      "item_id": "rbob_gas",
+      "name": "RBOBガソリン先物",
+      "floor": "1F",
+      "store": "specialty_energy",
+      "price_jpy": 49.25,
+      "unit_label": "円/L",
+      "change_1d": -3.9,
+      "badge_label": "大特価！",
+      "headline": "【値下がり -3.90%】RBOBガソリン先物が49.25円/Lに！",
+      "pop_note": "大幅値下げ！お買い得水準に突入",
+      "related_news": []
+    },
+    {
+      "item_id": "wti_oil",
+      "name": "WTI原油",
+      "floor": "1F",
+      "store": "supermarket",
+      "price_jpy": 70.7,
+      "unit_label": "円/L",
+      "change_1d": -3.24,
+      "badge_label": "大特価！",
+      "headline": "【値下がり -3.24%】WTI原油が70.70円/Lに！",
+      "pop_note": "大幅値下げ！お買い得水準に突入",
+      "related_news": [
+        {
+          "source": "Yahoo!ニュース（経済）",
+          "title": "WTI原油先物が反落 世界的な在庫増加と需要一服で",
+          "link": "https://news.yahoo.co.jp/categories/business",
+          "published": "2026-11-30 06:15",
+          "related_item_ids": [
+            "wti_oil",
+            "brent_oil",
+            "jp_oil"
+          ],
+          "matched_keywords": [
+            "WTI",
+            "原油"
+          ]
+        }
+      ]
+    },
+    {
+      "item_id": "copper",
+      "name": "銅（ドクター・カッパー）",
+      "floor": "1F",
+      "store": "supermarket",
+      "price_jpy": 1324.7,
+      "unit_label": "円/kg",
+      "change_1d": 2.63,
+      "badge_label": "高騰警報！",
+      "headline": "【急騰 +2.63%】銅（ドクター・カッパー）が1,324.70円/kgに！",
+      "pop_note": "仕入れ値急騰中！値動きに要注意",
+      "related_news": [
+        {
+          "source": "NHKニュース（経済）",
+          "title": "銅の国際価格が急伸 データセンター向け電線需要が拡大",
+          "link": "https://www3.nhk.or.jp/news/",
+          "published": "2026-11-30 06:30",
+          "related_item_ids": [
+            "copper",
+            "jp_nonferrous"
+          ],
+          "matched_keywords": [
+            "銅",
+            "データセンター",
+            "電線"
+          ]
+        }
+      ]
+    }
+  ],
+  "weekly_review": {
+    "top_gainers": [
+      {
+        "item_id": "cotton",
+        "name": "綿花（NY綿花2号）",
+        "floor": "1F",
+        "price_jpy": 259.05,
+        "unit_label": "円/kg",
+        "change_1w": 7.76
+      },
+      {
+        "item_id": "wheat",
+        "name": "小麦（シカゴ先物）",
+        "floor": "1F",
+        "price_jpy": 30.07,
+        "unit_label": "円/kg",
+        "change_1w": 6.82
+      },
+      {
+        "item_id": "jp_shipping",
+        "name": "国内海運・物流指標（日本郵船）",
+        "floor": "2F",
+        "price_jpy": 6471.5,
+        "unit_label": "円",
+        "change_1w": 5.53
+      }
+    ],
+    "top_losers": [
+      {
+        "item_id": "rbob_gas",
+        "name": "RBOBガソリン先物",
+        "floor": "1F",
+        "price_jpy": 49.25,
+        "unit_label": "円/L",
+        "change_1w": -4.42
+      },
+      {
+        "item_id": "jp_trading",
+        "name": "国内総合商社指標（三菱商事）",
+        "floor": "2F",
+        "price_jpy": 3224.6,
+        "unit_label": "円",
+        "change_1w": -3.07
+      },
+      {
+        "item_id": "sugar",
+        "name": "粗糖（NY砂糖11号）",
+        "floor": "1F",
+        "price_jpy": 67.23,
+        "unit_label": "円/kg",
+        "change_1w": -2.94
+      }
+    ]
+  },
+  "news_feed": [
+    {
+      "source": "NHKニュース（経済）",
+      "title": "銅の国際価格が急伸 データセンター向け電線需要が拡大",
+      "link": "https://www3.nhk.or.jp/news/",
+      "published": "2026-11-30 06:30",
+      "related_item_ids": [
+        "copper",
+        "jp_nonferrous"
+      ],
+      "matched_keywords": [
+        "銅",
+        "データセンター",
+        "電線"
+      ]
+    },
+    {
+      "source": "Yahoo!ニュース（経済）",
+      "title": "WTI原油先物が反落 世界的な在庫増加と需要一服で",
+      "link": "https://news.yahoo.co.jp/categories/business",
+      "published": "2026-11-30 06:15",
+      "related_item_ids": [
+        "wti_oil",
+        "brent_oil",
+        "jp_oil"
+      ],
+      "matched_keywords": [
+        "WTI",
+        "原油"
+      ]
+    },
+    {
+      "source": "Googleニュース（日本・経済）",
+      "title": "シカゴ小麦相場が上昇 主要輸出国の乾燥懸念で買い優勢",
+      "link": "https://news.google.com/",
+      "published": "2026-11-30 05:50",
+      "related_item_ids": [
+        "wheat",
+        "jp_food"
+      ],
+      "matched_keywords": [
+        "小麦",
+        "穀物"
+      ]
+    },
+    {
+      "source": "NHKニュース（経済）",
+      "title": "国内鉄鋼各社 建設向け鋼材の需給動向を注視",
+      "link": "https://www3.nhk.or.jp/news/",
+      "published": "2026-11-30 05:30",
+      "related_item_ids": [
+        "jp_steel",
+        "jp_construction"
+      ],
+      "matched_keywords": [
+        "鉄鋼",
+        "鋼材",
+        "建設"
+      ]
+    }
+  ]
+}
