@@ -1,191 +1,340 @@
 {
-  "updated_at": "2026-11-30 23:00:02 JST",
+  "updated_at": "2026-11-30 23:33:15 JST",
   "is_weekend_mode": false,
   "daily_top3": [
     {
-      "item_id": "rbob_gas",
-      "name": "RBOBガソリン先物",
-      "floor": "1F",
-      "store": "specialty_energy",
-      "price_jpy": 49.25,
-      "unit_label": "円/L",
-      "change_1d": -3.9,
-      "badge_label": "大特価！",
-      "headline": "【値下がり -3.90%】RBOBガソリン先物が49.25円/Lに！",
-      "pop_note": "大幅値下げ！お買い得水準に突入",
-      "related_news": []
+      "item_id": "jp_semi",
+      "name": "国内半導体装置指標（東京エレクトロン）",
+      "floor": "2F",
+      "store": "supermarket",
+      "price_jpy": 8723.0,
+      "unit_label": "円",
+      "change_1d": 6.12,
+      "badge_label": "高騰警報！",
+      "headline": "【急騰 +6.12%】国内半導体装置指標（東京エレクトロン）が8,723.00円に！",
+      "pop_note": "仕入れ値急騰中！値動きに要注意",
+      "related_news": [
+        {
+          "source": "NHKニュース（経済）",
+          "title": "東芝 最終利益4兆4000億円余 キオクシアHD株の評価益などで",
+          "link": "http://www3.nhk.or.jp/news/html/20260807/k10015199591000.html",
+          "published": "Fri, 07 Aug 2026 22:19:19 +0900",
+          "related_item_ids": [
+            "jp_semi"
+          ],
+          "matched_keywords": [
+            "半導体"
+          ]
+        },
+        {
+          "source": "NHKニュース（経済）",
+          "title": "中国 7月の輸出額23％余増加 半導体やEVがけん引",
+          "link": "http://www3.nhk.or.jp/news/html/20260807/k10015199321000.html",
+          "published": "Fri, 07 Aug 2026 17:31:41 +0900",
+          "related_item_ids": [
+            "jp_semi"
+          ],
+          "matched_keywords": [
+            "半導体"
+          ]
+        }
+      ]
     },
     {
-      "item_id": "wti_oil",
-      "name": "WTI原油",
+      "item_id": "brent_oil",
+      "name": "ブレント原油",
       "floor": "1F",
-      "store": "supermarket",
-      "price_jpy": 70.7,
+      "store": "specialty_energy",
+      "price_jpy": 89.86,
       "unit_label": "円/L",
-      "change_1d": -3.24,
+      "change_1d": -6.02,
       "badge_label": "大特価！",
-      "headline": "【値下がり -3.24%】WTI原油が70.70円/Lに！",
+      "headline": "【値下がり -6.02%】ブレント原油が89.86円/Lに！",
       "pop_note": "大幅値下げ！お買い得水準に突入",
       "related_news": [
         {
-          "source": "Yahoo!ニュース（経済）",
-          "title": "WTI原油先物が反落 世界的な在庫増加と需要一服で",
-          "link": "https://news.yahoo.co.jp/categories/business",
-          "published": "2026-11-30 06:15",
+          "source": "NHKニュース（経済）",
+          "title": "石油元売りに新交付金案 原油の代替調達促す 経産省会合で",
+          "link": "http://www3.nhk.or.jp/news/html/20260807/k10015199711000.html",
+          "published": "Fri, 07 Aug 2026 22:28:52 +0900",
           "related_item_ids": [
             "wti_oil",
             "brent_oil",
             "jp_oil"
           ],
           "matched_keywords": [
-            "WTI",
-            "原油"
+            "原油",
+            "ホルムズ",
+            "石油元売"
           ]
         }
       ]
     },
     {
-      "item_id": "copper",
-      "name": "銅（ドクター・カッパー）",
-      "floor": "1F",
-      "store": "supermarket",
-      "price_jpy": 1324.7,
-      "unit_label": "円/kg",
-      "change_1d": 2.63,
+      "item_id": "jp_nonferrous",
+      "name": "国内非鉄・電線指標（住友電工）",
+      "floor": "2F",
+      "store": "specialty_materials",
+      "price_jpy": 1448.0,
+      "unit_label": "円",
+      "change_1d": 5.85,
       "badge_label": "高騰警報！",
-      "headline": "【急騰 +2.63%】銅（ドクター・カッパー）が1,324.70円/kgに！",
+      "headline": "【急騰 +5.85%】国内非鉄・電線指標（住友電工）が1,448.00円に！",
       "pop_note": "仕入れ値急騰中！値動きに要注意",
-      "related_news": [
-        {
-          "source": "NHKニュース（経済）",
-          "title": "銅の国際価格が急伸 データセンター向け電線需要が拡大",
-          "link": "https://www3.nhk.or.jp/news/",
-          "published": "2026-11-30 06:30",
-          "related_item_ids": [
-            "copper",
-            "jp_nonferrous"
-          ],
-          "matched_keywords": [
-            "銅",
-            "データセンター",
-            "電線"
-          ]
-        }
-      ]
+      "related_news": []
     }
   ],
   "weekly_review": {
     "top_gainers": [
       {
-        "item_id": "cotton",
-        "name": "綿花（NY綿花2号）",
-        "floor": "1F",
-        "price_jpy": 259.05,
-        "unit_label": "円/kg",
-        "change_1w": 7.76
-      },
-      {
-        "item_id": "wheat",
-        "name": "小麦（シカゴ先物）",
-        "floor": "1F",
-        "price_jpy": 30.07,
-        "unit_label": "円/kg",
-        "change_1w": 6.82
-      },
-      {
-        "item_id": "jp_shipping",
-        "name": "国内海運・物流指標（日本郵船）",
+        "item_id": "jp_nonferrous",
+        "name": "国内非鉄・電線指標（住友電工）",
         "floor": "2F",
-        "price_jpy": 6471.5,
+        "price_jpy": 1448.0,
         "unit_label": "円",
-        "change_1w": 5.53
+        "change_1w": 17.2
+      },
+      {
+        "item_id": "jp_chemical",
+        "name": "国内化学・塩ビ指標（信越化学）",
+        "floor": "2F",
+        "price_jpy": 5960.0,
+        "unit_label": "円",
+        "change_1w": 13.81
+      },
+      {
+        "item_id": "jp_food",
+        "name": "国内食品指標（味の素）",
+        "floor": "2F",
+        "price_jpy": 4259.0,
+        "unit_label": "円",
+        "change_1w": 11.52
       }
     ],
     "top_losers": [
       {
-        "item_id": "rbob_gas",
-        "name": "RBOBガソリン先物",
+        "item_id": "heating_oil",
+        "name": "ヒーティングオイル（灯油・軽油）",
         "floor": "1F",
-        "price_jpy": 49.25,
+        "price_jpy": 156.35,
         "unit_label": "円/L",
-        "change_1w": -4.42
+        "change_1w": -5.5
       },
       {
-        "item_id": "jp_trading",
-        "name": "国内総合商社指標（三菱商事）",
-        "floor": "2F",
-        "price_jpy": 3224.6,
-        "unit_label": "円",
-        "change_1w": -3.07
-      },
-      {
-        "item_id": "sugar",
-        "name": "粗糖（NY砂糖11号）",
+        "item_id": "brent_oil",
+        "name": "ブレント原油",
         "floor": "1F",
-        "price_jpy": 67.23,
+        "price_jpy": 89.86,
+        "unit_label": "円/L",
+        "change_1w": -3.37
+      },
+      {
+        "item_id": "aluminum",
+        "name": "アルミニウム",
+        "floor": "1F",
+        "price_jpy": 444.08,
         "unit_label": "円/kg",
-        "change_1w": -2.94
+        "change_1w": -2.78
       }
     ]
   },
   "news_feed": [
     {
       "source": "NHKニュース（経済）",
-      "title": "銅の国際価格が急伸 データセンター向け電線需要が拡大",
-      "link": "https://www3.nhk.or.jp/news/",
-      "published": "2026-11-30 06:30",
+      "title": "米就業者 市場予想に反し減少 利上げ観測後退で円高ドル安進む",
+      "link": "http://www3.nhk.or.jp/news/html/20260807/k10015199701000.html",
+      "published": "Fri, 07 Aug 2026 23:53:24 +0900",
       "related_item_ids": [
-        "copper",
-        "jp_nonferrous"
+        "usdjpy",
+        "nikkei225",
+        "jp_bank"
       ],
       "matched_keywords": [
-        "銅",
-        "データセンター",
-        "電線"
+        "円高",
+        "為替",
+        "FRB",
+        "株価"
       ]
     },
     {
-      "source": "Yahoo!ニュース（経済）",
-      "title": "WTI原油先物が反落 世界的な在庫増加と需要一服で",
-      "link": "https://news.yahoo.co.jp/categories/business",
-      "published": "2026-11-30 06:15",
+      "source": "NHKニュース（経済）",
+      "title": "石油元売りに新交付金案 原油の代替調達促す 経産省会合で",
+      "link": "http://www3.nhk.or.jp/news/html/20260807/k10015199711000.html",
+      "published": "Fri, 07 Aug 2026 22:28:52 +0900",
       "related_item_ids": [
         "wti_oil",
         "brent_oil",
         "jp_oil"
       ],
       "matched_keywords": [
-        "WTI",
-        "原油"
-      ]
-    },
-    {
-      "source": "Googleニュース（日本・経済）",
-      "title": "シカゴ小麦相場が上昇 主要輸出国の乾燥懸念で買い優勢",
-      "link": "https://news.google.com/",
-      "published": "2026-11-30 05:50",
-      "related_item_ids": [
-        "wheat",
-        "jp_food"
-      ],
-      "matched_keywords": [
-        "小麦",
-        "穀物"
+        "原油",
+        "ホルムズ",
+        "石油元売"
       ]
     },
     {
       "source": "NHKニュース（経済）",
-      "title": "国内鉄鋼各社 建設向け鋼材の需給動向を注視",
-      "link": "https://www3.nhk.or.jp/news/",
-      "published": "2026-11-30 05:30",
+      "title": "東芝 最終利益4兆4000億円余 キオクシアHD株の評価益などで",
+      "link": "http://www3.nhk.or.jp/news/html/20260807/k10015199591000.html",
+      "published": "Fri, 07 Aug 2026 22:19:19 +0900",
       "related_item_ids": [
-        "jp_steel",
-        "jp_construction"
+        "jp_semi"
       ],
       "matched_keywords": [
-        "鉄鋼",
-        "鋼材",
-        "建設"
+        "半導体"
+      ]
+    },
+    {
+      "source": "NHKニュース（経済）",
+      "title": "NY外国為替市場 円高ドル安が進む 米雇用統計発表受け",
+      "link": "http://www3.nhk.or.jp/news/html/20260807/k10015199721000.html",
+      "published": "Fri, 07 Aug 2026 22:14:20 +0900",
+      "related_item_ids": [
+        "usdjpy"
+      ],
+      "matched_keywords": [
+        "円高",
+        "為替"
+      ]
+    },
+    {
+      "source": "NHKニュース（経済）",
+      "title": "円相場 値下がり 米雇用統計発表控え様子見の投資家も",
+      "link": "http://www3.nhk.or.jp/news/html/20260807/k10015199461000.html",
+      "published": "Fri, 07 Aug 2026 20:01:45 +0900",
+      "related_item_ids": [
+        "usdjpy"
+      ],
+      "matched_keywords": [
+        "為替"
+      ]
+    },
+    {
+      "source": "NHKニュース（経済）",
+      "title": "シャープ イラン情勢と円安で業績予想を下方修正",
+      "link": "http://www3.nhk.or.jp/news/html/20260807/k10015199531000.html",
+      "published": "Fri, 07 Aug 2026 20:00:19 +0900",
+      "related_item_ids": [
+        "usdjpy"
+      ],
+      "matched_keywords": [
+        "円安"
+      ]
+    },
+    {
+      "source": "NHKニュース（経済）",
+      "title": "ニチレイ サイバー攻撃影響などで売り上げ50億円減少の見通し",
+      "link": "http://www3.nhk.or.jp/news/html/20260807/k10015199521000.html",
+      "published": "Fri, 07 Aug 2026 19:56:08 +0900",
+      "related_item_ids": [
+        "jp_food"
+      ],
+      "matched_keywords": [
+        "冷凍食品"
+      ]
+    },
+    {
+      "source": "NHKニュース（経済）",
+      "title": "秋田市に日本最大級のデータセンター整備計画",
+      "link": "http://www3.nhk.or.jp/news/html/20260807/k10015199451000.html",
+      "published": "Fri, 07 Aug 2026 19:48:00 +0900",
+      "related_item_ids": [
+        "copper"
+      ],
+      "matched_keywords": [
+        "データセンター"
+      ]
+    },
+    {
+      "source": "NHKニュース（経済）",
+      "title": "中国 7月の輸出額23％余増加 半導体やEVがけん引",
+      "link": "http://www3.nhk.or.jp/news/html/20260807/k10015199321000.html",
+      "published": "Fri, 07 Aug 2026 17:31:41 +0900",
+      "related_item_ids": [
+        "jp_semi"
+      ],
+      "matched_keywords": [
+        "半導体"
+      ]
+    },
+    {
+      "source": "NHKニュース（経済）",
+      "title": "株価 小幅に値下がり",
+      "link": "http://www3.nhk.or.jp/news/html/20260807/k10015199011000.html",
+      "published": "Fri, 07 Aug 2026 16:32:49 +0900",
+      "related_item_ids": [
+        "nikkei225"
+      ],
+      "matched_keywords": [
+        "日経平均",
+        "株価"
+      ]
+    },
+    {
+      "source": "NHKニュース（経済）",
+      "title": "4月-6月決算ピーク イラン情勢の不透明感後退で上方修正相次ぐ",
+      "link": "http://www3.nhk.or.jp/news/html/20260807/k10015199191000.html",
+      "published": "Fri, 07 Aug 2026 15:49:08 +0900",
+      "related_item_ids": [
+        "wti_oil"
+      ],
+      "matched_keywords": [
+        "原油"
+      ]
+    },
+    {
+      "source": "NHKニュース（経済）",
+      "title": "きょうのおはBiz 8月7日(金) 春の原油価格上昇 物価押し上げへ",
+      "link": "http://www3.nhk.or.jp/news/html/20260807/k10015198891000.html",
+      "published": "Fri, 07 Aug 2026 12:48:42 +0900",
+      "related_item_ids": [
+        "wti_oil"
+      ],
+      "matched_keywords": [
+        "原油"
+      ]
+    },
+    {
+      "source": "NHKニュース（経済）",
+      "title": "米 半導体や太陽光パネルの材料に追加関税 中国を念頭か",
+      "link": "http://www3.nhk.or.jp/news/html/20260807/k10015198941000.html",
+      "published": "Fri, 07 Aug 2026 11:53:02 +0900",
+      "related_item_ids": [
+        "silver",
+        "jp_semi"
+      ],
+      "matched_keywords": [
+        "太陽光パネル",
+        "半導体"
+      ]
+    },
+    {
+      "source": "Googleニュース（日本・経済）",
+      "title": "東証大引け 日経平均、6万円台を回復 AI半導体に買い - 日本経済新聞",
+      "link": "https://news.google.com/rss/articles/CBMibEFVX3lxTE1HUjNIM2RILTRDZURyREg2TWh5cmdGQXZnS0hja25DUHJkMl85NkR2eXNtT1QyN1R4RkFRZm9JcUhaVU1UT2N0X2hpel92NkwyMDFCLWVBcndtQXlLWld6YUQtRlZ2QXo0WU83Yg?oc=5",
+      "published": "Mon, 30 Nov 2026 07:06:10 GMT",
+      "related_item_ids": [
+        "nikkei225",
+        "jp_semi"
+      ],
+      "matched_keywords": [
+        "日経平均",
+        "東証",
+        "半導体"
+      ]
+    },
+    {
+      "source": "Googleニュース（日本・経済）",
+      "title": "植田日銀総裁、12月の利上げも示唆「次回含め毎回会合で適切に判断」 - Bloomberg.com",
+      "link": "https://news.google.com/rss/articles/CBMid0FVX3lxTE9fNVlpSHJfU2pTbHV2TmRkZzJQT2ROWlBORXJHazlGMEVsN0J6azFKREExRHNRczZzZERaeDk0LXgxU1RWekM0ZWJNMkJoSzBkaThrLTBWZjMwajhxMUlVQ0JJMkljTmgyR3hRZGpaRl9qWWJnSzJn?oc=5",
+      "published": "Mon, 30 Nov 2026 01:13:00 GMT",
+      "related_item_ids": [
+        "usdjpy",
+        "jp_bank"
+      ],
+      "matched_keywords": [
+        "日銀",
+        "利上げ"
       ]
     }
   ]
