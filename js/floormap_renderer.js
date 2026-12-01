@@ -1,7 +1,7 @@
 /**
  * floormap_renderer.js
- * スーパーの平面見取り図（壁際コーナー・中央ゴンドラ島・レジ・入り口・テナント入口）と
- * 全35品目インデックスリスト（目録）を描画するモジュール
+ * スーパーマーケットを真上から見た平面図（北・左・右の壁際コーナー／白い通路／中央ゴンドラ島／レジ・入り口・テナント）
+ * および全35品目インデックスリストを描画するモジュール
  */
 
 window.FloorMapRenderer = (function () {
@@ -10,23 +10,23 @@ window.FloorMapRenderer = (function () {
   const STORE_META = {
     supermarket: {
       badge: "本館見取り図",
-      title: "スーパー本館 店内ご案内図",
-      desc: "壁際の基幹コーナーと中央の定番ゴンドラ棚です。ブロックをタップすると推移グラフ・利害関係・歴史・Wikipediaが開きます。"
+      title: "スーパー本館 店内平面図",
+      desc: "外周の壁際コーナーと中央のゴンドラ島です。気になる棚をタップすると推移グラフ・変動要因・誰が喜び誰が困るかの詳細図鑑が開きます。"
     },
     specialty_materials: {
       badge: "専門館 A",
-      title: "資材・建材専門店 店内ご案内図",
-      desc: "建築・インフラ・製造業に直結する非鉄・アルミ・木材・セメント・塩ビの専門フロアです。"
+      title: "資材・建材専門店 店内平面図",
+      desc: "金属・アルミ・木材・セメント・塩ビを配置した資材専門フロアです。"
     },
     specialty_energy: {
       badge: "専門館 B",
-      title: "エネルギー・貴金属専門店 店内ご案内図",
-      desc: "燃料油・ブレント原油・希少貴金属・国内電力・石油元売を並べた専門フロアです。"
+      title: "エネルギー・貴金属専門店 店内平面図",
+      desc: "原油・燃料・天然ガス・貴金属・国内電力・石油元売を配置した専門フロアです。"
     },
     specialty_food: {
       badge: "専門館 C",
-      title: "食料・繊維専門店 店内ご案内図",
-      desc: "砂糖・コーヒー・綿花から国内食品メーカーまで、食卓と衣料の川上〜川下を並べた専門フロアです。"
+      title: "食料・繊維専門店 店内平面図",
+      desc: "砂糖・コーヒー・綿花・食品メーカーを配置した食料専門フロアです。"
     }
   };
 
@@ -43,22 +43,22 @@ window.FloorMapRenderer = (function () {
     return { pct: pct, tone: "normal", seal: "" };
   }
 
-  function createBlockHtml(item, state) {
+  function createCellHtml(item, state) {
     const m = evaluateTone(item, state.timeframe);
     const sign = m.pct > 0 ? "+" : "";
     const pctCls = m.pct > 0.05 ? "is-up" : m.pct < -0.05 ? "is-down" : "is-flat";
     const sealHtml = m.seal && m.tone !== "normal"
-      ? '<span class="block-seal-dot">' + m.seal + "</span>"
+      ? '<span class="cell-seal">' + m.seal + "</span>"
       : "";
 
     return (
-      '<button type="button" class="shelf-block tone-' + m.tone + '" data-item-id="' + item.id + '">' +
-      '<div class="block-top-row">' +
-      '<span class="block-floor-pill">' + item.floor + "</span>" +
+      '<button type="button" class="map-cell tone-' + m.tone + '" data-item-id="' + item.id + '" title="' + item.name + '">' +
+      '<div class="cell-top">' +
+      '<span class="cell-floor">' + item.floor + "</span>" +
       sealHtml +
       "</div>" +
-      '<div class="block-name">' + item.short_name + "</div>" +
-      '<div class="block-pct ' + pctCls + '">' + sign + m.pct.toFixed(2) + "%</div>" +
+      '<div class="cell-name">' + item.short_name + "</div>" +
+      '<div class="cell-pct ' + pctCls + '">' + sign + m.pct.toFixed(2) + "%</div>" +
       "</button>"
     );
   }
@@ -72,54 +72,101 @@ window.FloorMapRenderer = (function () {
     const blueprint = document.getElementById("store-blueprint");
     if (!blueprint) return;
 
-    const storeItems = allItems.filter(function (it) {
+    const items = allItems.filter(function (it) {
       const matchStore = it.store === state.store;
       const matchFloor = state.floor === "all" || it.floor === state.floor;
       return matchStore && matchFloor;
     });
 
-    // 外周壁際棚（priority === "high" または本館以外の1F基幹）と中央ゴンドラ島に振り分け
-    const wallItems = storeItems.filter(function (it) { return it.priority === "high"; });
-    const gondolaItems = storeItems.filter(function (it) { return it.priority !== "high"; });
-
-    // もし専門館などで wallItems が0件の場合は前半を壁際・後半を中央島に自動配置
-    let northWall = wallItems;
-    let centerIsland = gondolaItems;
-    if (northWall.length === 0 && storeItems.length > 0) {
-      const half = Math.ceil(storeItems.length / 2);
-      northWall = storeItems.slice(0, half);
-      centerIsland = storeItems.slice(half);
+    if (items.length === 0) {
+      blueprint.innerHTML =
+        '<div class="store-floorplan-outer">' +
+        '<div style="background:#FFFFFF;padding:20px;border-radius:8px;text-align:center;font-size:0.82rem;color:#6B7280;">' +
+        "このフロア条件に該当する売り場はありません。「全フロア」に切り替えてください。" +
+        "</div></div>";
+      return;
     }
 
-    const wallHtml = northWall.length > 0
-      ? '<div class="blueprint-zone zone-wall-north">' +
-        '<div class="zone-header">' +
-        '<span class="zone-label">🧱 奥壁際・基幹コーナー（主要・注目指標）</span>' +
-        '<span class="zone-hint">' + northWall.length + "棚</span>" +
-        "</div>" +
-        '<div class="map-blocks-grid">' +
-        northWall.map(function (it) { return createBlockHtml(it, state); }).join("") +
-        "</div>" +
+    // 店舗の平面構造（北壁際・左壁際・右壁際・中央ゴンドラ島群）へ分配
+    let northItems = [];
+    let leftItems = [];
+    let rightItems = [];
+    let gondolaGroups = [];
+
+    if (state.store === "supermarket") {
+      // 本館：1F原料系を北壁・左壁、2F日本市場系を右壁・中央島に配置
+      const f1 = items.filter(function (i) { return i.floor === "1F"; });
+      const f2 = items.filter(function (i) { return i.floor === "2F"; });
+
+      northItems = f1.slice(0, 4);
+      leftItems = f1.slice(4);
+      rightItems = f2.slice(0, 4);
+      const restF2 = f2.slice(4);
+
+      const midSplit = Math.ceil(restF2.length / 2);
+      if (restF2.length > 0) {
+        gondolaGroups.push({ title: "島A：産業・インフラ", items: restF2.slice(0, midSplit) });
+        if (restF2.slice(midSplit).length > 0) {
+          gondolaGroups.push({ title: "島B：金融・市況", items: restF2.slice(midSplit) });
+        }
+      }
+    } else {
+      // 専門館：北壁に主要品目、左右壁と中央島に均等配置
+      northItems = items.slice(0, Math.min(3, items.length));
+      const rem = items.slice(northItems.length);
+      const half = Math.ceil(rem.length / 2);
+      leftItems = rem.slice(0, Math.ceil(half / 2));
+      rightItems = rem.slice(Math.ceil(half / 2), half);
+      const islandItems = rem.slice(half);
+      if (islandItems.length > 0) {
+        gondolaGroups.push({ title: "中央ゴンドラ島", items: islandItems });
+      }
+    }
+
+    const northHtml = northItems.length > 0
+      ? '<div class="plan-north-wall">' +
+        '<div class="plan-zone-tag"><span>🧱 奥の壁際コーナー（生鮮・基幹棚）</span><span>NORTH WALL</span></div>' +
+        '<div class="plan-north-grid">' +
+        northItems.map(function (it) { return createCellHtml(it, state); }).join("") +
+        "</div></div>"
+      : "";
+
+    const leftHtml =
+      '<div class="plan-side-wall">' +
+      '<div class="plan-zone-tag"><span>◀ 左壁棚</span></div>' +
+      (leftItems.length > 0
+        ? leftItems.map(function (it) { return createCellHtml(it, state); }).join("")
+        : '<div style="font-size:0.64rem;color:#9CA3AF;text-align:center;padding:8px 2px;">通路</div>') +
+      "</div>";
+
+    const islandsHtml = gondolaGroups.length > 0
+      ? '<div class="plan-gondola-islands">' +
+        gondolaGroups.map(function (grp) {
+          return (
+            '<div class="gondola-island">' +
+            '<div class="gondola-island-title">' + grp.title + "</div>" +
+            grp.items.map(function (it) { return createCellHtml(it, state); }).join("") +
+            "</div>"
+          );
+        }).join("") +
         "</div>"
-      : "";
+      : '<div style="font-size:0.72rem;color:#6B7280;text-align:center;padding:12px;">中央通路エリア</div>';
 
-    const islandHtml = centerIsland.length > 0
-      ? '<div class="blueprint-zone">' +
-        '<div class="zone-header">' +
-        '<span class="zone-label">🛒 中央ゴンドラ陳列棚（業種・個別コモディティ）</span>' +
-        '<span class="zone-hint">' + centerIsland.length + "棚</span>" +
-        "</div>" +
-        '<div class="map-gondola-grid">' +
-        centerIsland.map(function (it) { return createBlockHtml(it, state); }).join("") +
-        "</div>" +
-        "</div>"
-      : "";
+    const centerAisleHtml =
+      '<div class="plan-center-aisle">' +
+      '<div class="aisle-label-center">── メイン通路（AISLE） ──</div>' +
+      islandsHtml +
+      '<div class="aisle-label-center">── レジ前通路 ──</div>' +
+      "</div>";
 
-    const emptyNotice = storeItems.length === 0
-      ? '<div style="padding:20px;text-align:center;color:#6B7280;font-size:0.84rem;">このフロア条件に該当する棚はありません。「全フロア」に切り替えてください。</div>'
-      : "";
+    const rightHtml =
+      '<div class="plan-side-wall">' +
+      '<div class="plan-zone-tag"><span>右壁棚 ▶</span></div>' +
+      (rightItems.length > 0
+        ? rightItems.map(function (it) { return createCellHtml(it, state); }).join("")
+        : '<div style="font-size:0.64rem;color:#9CA3AF;text-align:center;padding:8px 2px;">通路</div>') +
+      "</div>";
 
-    // 他の専門店テナントへの案内ボタン
     const tenants = [
       { id: "supermarket", label: "🛒 本館" },
       { id: "specialty_materials", label: "🏗️ 資材館" },
@@ -127,20 +174,29 @@ window.FloorMapRenderer = (function () {
       { id: "specialty_food", label: "🌾 食料館" }
     ].filter(function (t) { return t.id !== state.store; });
 
-    const tenantBtnsHtml = tenants.map(function (t) {
-      return '<button type="button" class="tenant-jump-btn" data-jump-store="' + t.id + '">' + t.label + "</button>";
+    const tenantBtns = tenants.map(function (t) {
+      return '<button type="button" class="tenant-wing-btn" data-jump-store="' + t.id + '">' + t.label + "</button>";
     }).join("");
 
     blueprint.innerHTML =
-      wallHtml +
-      islandHtml +
-      emptyNotice +
-      '<div class="blueprint-south-bar">' +
-      '<div class="facility-box">🧾 レジ・サービスカウンター<br><span style="font-size:0.66rem;font-weight:700;">（下部にミニクイズ設置）</span></div>' +
-      '<div class="entrance-gate">▲ 正面入り口<br><span style="font-size:0.66rem;font-weight:700;">ENTRANCE</span></div>' +
-      '<div class="tenant-links-box">' +
-      '<span class="tenant-title">🚪 隣接専門テナント入口（館内移動）</span>' +
-      '<div class="tenant-btn-row">' + tenantBtnsHtml + "</div>" +
+      '<div class="store-floorplan-outer">' +
+      northHtml +
+      '<div class="plan-mid-hall">' +
+      leftHtml +
+      centerAisleHtml +
+      rightHtml +
+      "</div>" +
+      '<div class="plan-south-zone">' +
+      '<div class="plan-checkout-row">' +
+      '<div class="register-stall">🧾 レジ①</div>' +
+      '<div class="register-stall">🧾 レジ②</div>' +
+      '<div class="register-stall">🧾 セルフレジ</div>' +
+      '<div class="entrance-door">▲ 入り口</div>' +
+      "</div>" +
+      '<div class="plan-tenant-wing">' +
+      '<span class="tenant-wing-label">🚪 隣接専門店テナント</span>' +
+      '<div class="tenant-wing-btns">' + tenantBtns + "</div>" +
+      "</div>" +
       "</div>" +
       "</div>";
   }
@@ -172,7 +228,7 @@ window.FloorMapRenderer = (function () {
     }
 
     if (filtered.length === 0) {
-      container.innerHTML = '<div style="padding:20px;text-align:center;color:#6B7280;font-size:0.82rem;">該当する品目がありません</div>';
+      container.innerHTML = '<div style="padding:20px;text-align:center;color:#6B7280;font-size:0.8rem;">該当する品目がありません</div>';
       return;
     }
 
