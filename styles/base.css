@@ -1,66 +1,51 @@
 /* ==========================================================================
-   base.css: カラーパレット・タイポグラフィ・ヘッダー・共通UIコンポーネント
+   base.css: カラーパレット・ヘッダー・店舗/フロア/期間コントロールバー
    ========================================================================== */
 
 :root {
-  /* ベース背景・サーフェス */
   --bg-page: #FFFDF7;
-  --bg-pattern: #F7F2E4;
+  --bg-pattern: #F3EDE0;
   --bg-card: #FFFFFF;
-  --bg-soft: #FFF8EB;
-
-  /* テキストカラー */
   --text-main: #232129;
   --text-sub: #575366;
   --text-muted: #827D91;
-  --text-inverse: #FFFFFF;
 
-  /* 店舗テーマカラー */
   --theme-supermarket: #FF6B2B;
   --theme-materials: #2563EB;
   --theme-energy: #D97706;
   --theme-food: #16A34A;
-  --active-store-color: var(--theme-supermarket);
 
-  /* 市況ヒートマップ（値上がり＝赤・暖色 / 値下がり・特売＝青・緑） */
-  --up-strong-bg: #FFF1F2;
-  --up-strong-border: #F43F5E;
-  --up-strong-badge: #E11D48;
-  --up-mild-bg: #FFF7ED;
-  --up-mild-border: #FB923C;
-  --up-mild-badge: #EA580C;
+  --up-strong-bg: #FFE4E6;
+  --up-strong-border: #E11D48;
+  --up-strong-text: #BE123C;
+  --up-mild-bg: #FFEDD5;
+  --up-mild-border: #F97316;
+  --up-mild-text: #C2410C;
 
-  --down-strong-bg: #ECFEFF;
-  --down-strong-border: #06B6D4;
-  --down-strong-badge: #0284C7;
-  --down-mild-bg: #F0FDF4;
-  --down-mild-border: #34D399;
-  --down-mild-badge: #059669;
+  --down-strong-bg: #CFFAFE;
+  --down-strong-border: #0284C7;
+  --down-strong-text: #0369A1;
+  --down-mild-bg: #DCFCE7;
+  --down-mild-border: #16A34A;
+  --down-mild-text: #15803D;
+
+  --flat-bg: #FAF8F3;
+  --flat-border: #CFC8B8;
 
   --pop-yellow: #FFD166;
-  --pop-yellow-dark: #F59E0B;
   --border-light: #E6E0D2;
   --border-dark: #2D2A32;
 
-  /* 角丸・影 */
   --radius-sm: 8px;
   --radius-md: 14px;
-  --radius-lg: 20px;
+  --radius-lg: 18px;
   --radius-pill: 999px;
-  --shadow-card: 0 4px 12px rgba(45, 42, 50, 0.06);
-  --shadow-hover: 0 10px 22px rgba(45, 42, 50, 0.13);
+  --shadow-card: 0 3px 10px rgba(45, 42, 50, 0.06);
   --shadow-pop: 2px 3px 0px rgba(45, 42, 50, 0.85);
 }
 
-*,
-*::before,
-*::after {
+*, *::before, *::after {
   box-sizing: border-box;
-}
-
-html {
-  font-size: 16px;
-  scroll-behavior: smooth;
 }
 
 body {
@@ -69,12 +54,11 @@ body {
   color: var(--text-main);
   background-color: var(--bg-page);
   background-image: radial-gradient(var(--bg-pattern) 1.5px, transparent 1.5px);
-  background-size: 22px 22px;
-  line-height: 1.55;
+  background-size: 20px 20px;
+  line-height: 1.5;
 }
 
-button,
-input {
+button, input {
   font-family: inherit;
 }
 
@@ -82,68 +66,63 @@ button {
   cursor: pointer;
 }
 
-/* ==========================================================================
-   ヘッダー看板
-   ========================================================================== */
+/* ヘッダー */
 .store-header {
   background: linear-gradient(135deg, #FF7B39 0%, #FFA630 100%);
-  border-bottom: 4px solid var(--border-dark);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  border-bottom: 3.5px solid var(--border-dark);
   position: relative;
   z-index: 20;
 }
 
 .store-header-inner {
-  max-width: 1320px;
+  max-width: 1380px;
   margin: 0 auto;
-  padding: 16px 20px 14px;
+  padding: 12px 16px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 14px;
+  gap: 10px;
 }
 
 .brand-area {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 10px;
 }
 
 .brand-logo {
   flex-shrink: 0;
-  filter: drop-shadow(2px 3px 0 rgba(45, 42, 50, 0.4));
+  filter: drop-shadow(2px 2px 0 rgba(45, 42, 50, 0.35));
 }
 
 .brand-tagline {
   display: inline-block;
   background: var(--pop-yellow);
   color: var(--text-main);
-  font-size: 0.75rem;
+  font-size: 0.7rem;
   font-weight: 800;
-  padding: 2px 10px;
+  padding: 1px 8px;
   border-radius: var(--radius-pill);
-  border: 2px solid var(--border-dark);
-  margin-bottom: 4px;
+  border: 1.5px solid var(--border-dark);
+  margin-bottom: 2px;
 }
 
 .brand-title {
   margin: 0;
-  font-size: 1.65rem;
+  font-size: 1.45rem;
   font-weight: 900;
   color: #FFFFFF;
-  letter-spacing: 0.03em;
   text-shadow: 2px 2px 0 var(--border-dark);
 }
 
-/* ステータスボード */
 .status-board {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
-  background: rgba(255, 255, 255, 0.94);
-  padding: 8px 14px;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.95);
+  padding: 6px 12px;
   border-radius: var(--radius-md);
   border: 2px solid var(--border-dark);
   box-shadow: var(--shadow-pop);
@@ -152,10 +131,10 @@ button {
 .status-pill {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  font-size: 0.8rem;
-  font-weight: 700;
-  padding: 4px 10px;
+  gap: 5px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  padding: 3px 9px;
   border-radius: var(--radius-pill);
   background: #DCFCE7;
   color: #166534;
@@ -167,8 +146,8 @@ button {
 }
 
 .status-dot {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
   background: #16A34A;
 }
@@ -181,69 +160,58 @@ button {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
-}
-
-.metric-chip {
-  display: flex;
-  align-items: baseline;
-  gap: 5px;
-  font-size: 0.82rem;
+  font-size: 0.78rem;
 }
 
 .metric-label {
   color: var(--text-sub);
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .metric-value {
-  color: var(--text-main);
-  font-weight: 800;
+  font-weight: 900;
   font-variant-numeric: tabular-nums;
 }
 
-/* ==========================================================================
-   コントロールデッキ（店舗・フロア・期間・通貨・検索）
-   ========================================================================== */
+/* コントロールデッキ */
 .control-deck {
   background: #FFFDF7;
   border-top: 2px solid var(--border-dark);
 }
 
 .control-deck-inner {
-  max-width: 1320px;
+  max-width: 1380px;
   margin: 0 auto;
-  padding: 12px 20px 14px;
+  padding: 10px 16px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 
-/* 店舗切替タブ */
 .store-tabs {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
+  gap: 6px;
 }
 
 .store-tab {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  padding: 10px 12px;
+  gap: 6px;
+  padding: 8px 10px;
   background: #F4EFE6;
   border: 2px solid var(--border-light);
   border-radius: var(--radius-md);
-  font-size: 0.95rem;
+  font-size: 0.88rem;
   font-weight: 800;
   color: var(--text-sub);
-  transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+  transition: all 0.14s ease;
 }
 
 .store-tab:hover {
-  transform: translateY(-2px);
-  background: #FFFFFF;
   border-color: var(--border-dark);
+  background: #FFFFFF;
 }
 
 .store-tab.active {
@@ -252,66 +220,44 @@ button {
   box-shadow: var(--shadow-pop);
 }
 
-.store-tab[data-store="supermarket"].active {
-  background: var(--theme-supermarket);
-}
+.store-tab[data-store="supermarket"].active { background: var(--theme-supermarket); }
+.store-tab[data-store="specialty_materials"].active { background: var(--theme-materials); }
+.store-tab[data-store="specialty_energy"].active { background: var(--theme-energy); }
+.store-tab[data-store="specialty_food"].active { background: var(--theme-food); }
 
-.store-tab[data-store="specialty_materials"].active {
-  background: var(--theme-materials);
-}
-
-.store-tab[data-store="specialty_energy"].active {
-  background: var(--theme-energy);
-}
-
-.store-tab[data-store="specialty_food"].active {
-  background: var(--theme-food);
-}
-
-.tab-icon {
-  font-size: 1.15rem;
-}
-
-/* サブコントロール行 */
 .control-subrow {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 
 .segmented-control {
   display: inline-flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: 3px;
   background: #F4EFE6;
-  padding: 4px 6px;
+  padding: 3px 5px;
   border-radius: var(--radius-pill);
   border: 1.5px solid var(--border-light);
 }
 
 .group-caption {
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-weight: 800;
   color: var(--text-sub);
-  padding: 0 6px 0 8px;
+  padding: 0 5px 0 7px;
 }
 
 .seg-btn {
   border: none;
   background: transparent;
-  padding: 5px 12px;
+  padding: 4px 10px;
   border-radius: var(--radius-pill);
-  font-size: 0.82rem;
-  font-weight: 700;
+  font-size: 0.78rem;
+  font-weight: 800;
   color: var(--text-sub);
-  transition: all 0.15s ease;
-}
-
-.seg-btn:hover {
-  color: var(--text-main);
-  background: rgba(255, 255, 255, 0.7);
 }
 
 .seg-btn.active {
@@ -319,129 +265,44 @@ button {
   color: #FFFFFF;
 }
 
-/* 絞り込み＆検索バー */
-.filter-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.badge-filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.filter-pill {
-  padding: 5px 12px;
-  border-radius: var(--radius-pill);
-  border: 1.5px solid var(--border-light);
-  background: #FFFFFF;
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: var(--text-sub);
-  transition: all 0.15s ease;
-}
-
-.filter-pill:hover {
-  border-color: var(--border-dark);
-}
-
-.filter-pill.active {
-  background: var(--pop-yellow);
-  border-color: var(--border-dark);
-  color: var(--text-main);
-}
-
-.filter-pill.filter-down.active {
-  background: #CFFAFE;
-  border-color: #0284C7;
-  color: #0369A1;
-}
-
-.filter-pill.filter-up.active {
-  background: #FFE4E6;
-  border-color: #E11D48;
-  color: #BE123C;
-}
-
-.search-box {
-  position: relative;
-  flex: 1 1 240px;
-  max-width: 340px;
-}
-
-.search-icon {
-  position: absolute;
-  left: 11px;
-  top: 50%;
-  transform: translateY(-50%);
-  font-size: 0.85rem;
-  pointer-events: none;
-}
-
-.search-box input {
-  width: 100%;
-  padding: 6px 12px 6px 32px;
-  border-radius: var(--radius-pill);
-  border: 1.5px solid var(--border-light);
-  background: #FFFFFF;
-  font-size: 0.85rem;
-  color: var(--text-main);
-  outline: none;
-}
-
-.search-box input:focus {
-  border-color: var(--border-dark);
-}
-
-/* ==========================================================================
-   メインレイアウト＆フッター
-   ========================================================================== */
-.store-main {
-  max-width: 1320px;
+/* メインワークスペース（PCは2カラム＋下部クイズ、スマホは縦積み） */
+.main-workspace {
+  max-width: 1380px;
   margin: 0 auto;
-  padding: 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
+  padding: 14px 16px 24px;
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+.quiz-panel {
+  grid-column: 1 / -1;
 }
 
 .store-footer {
   text-align: center;
-  padding: 20px;
-  margin-top: 24px;
+  padding: 16px;
   border-top: 2px dashed var(--border-light);
   color: var(--text-muted);
-  font-size: 0.82rem;
+  font-size: 0.78rem;
 }
 
-/* ==========================================================================
-   レスポンシブ調整
-   ========================================================================== */
-@media (max-width: 900px) {
+@media (max-width: 1024px) {
+  .main-workspace {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .brand-title {
+    font-size: 1.24rem;
+  }
   .store-tabs {
     grid-template-columns: repeat(2, 1fr);
   }
-}
-
-@media (max-width: 600px) {
-  .brand-title {
-    font-size: 1.32rem;
-  }
-
-  .store-tabs {
-    grid-template-columns: 1fr 1fr;
-  }
-
   .store-tab {
-    padding: 8px 8px;
-    font-size: 0.84rem;
-  }
-
-  .search-box {
-    max-width: 100%;
+    padding: 7px 6px;
+    font-size: 0.82rem;
   }
 }

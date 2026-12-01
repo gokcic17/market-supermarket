@@ -4,31 +4,29 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
-  <title>マーケットスーパー市況館｜365日自動更新・視覚的コモディティ＆経済マップ</title>
+  <title>マーケットスーパー市況館｜店内フロアマップ＆35品目経済図鑑</title>
   <link rel="stylesheet" href="styles/base.css">
-  <link rel="stylesheet" href="styles/store.css">
+  <link rel="stylesheet" href="styles/floormap.css">
   <link rel="stylesheet" href="styles/modal.css">
-  <link rel="stylesheet" href="styles/extras.css">
 </head>
 <body>
-  <!-- ヘッダー看板エリア -->
+  <!-- ヘッダー看板 -->
   <header class="store-header">
     <div class="store-header-inner">
       <div class="brand-area">
         <div class="brand-logo" aria-hidden="true">
-          <!-- インラインSVG：スーパーマーケットテント＆チャートロゴ -->
-          <svg viewBox="0 0 64 64" width="52" height="52">
-            <rect x="6" y="24" width="52" height="34" rx="8" fill="#FFFDF7" stroke="#2D2A32" stroke-width="3"/>
-            <path d="M4 24 L10 10 H54 L60 24 Z" fill="#FF5A36" stroke="#2D2A32" stroke-width="3" stroke-linejoin="round"/>
+          <svg viewBox="0 0 64 64" width="46" height="46">
+            <rect x="6" y="24" width="52" height="34" rx="8" fill="#FFFDF7" stroke="#232129" stroke-width="3"/>
+            <path d="M4 24 L10 10 H54 L60 24 Z" fill="#FF5A36" stroke="#232129" stroke-width="3" stroke-linejoin="round"/>
             <path d="M16 10 L14 24 H26 L27 10 Z" fill="#FFD166"/>
             <path d="M37 10 L38 24 H50 L48 10 Z" fill="#FFD166"/>
-            <path d="M4 24 Q11 31 18 24 Q25 31 32 24 Q39 31 46 24 Q53 31 60 24" fill="none" stroke="#2D2A32" stroke-width="3"/>
+            <path d="M4 24 Q11 31 18 24 Q25 31 32 24 Q39 31 46 24 Q53 31 60 24" fill="none" stroke="#232129" stroke-width="3"/>
             <polyline points="15,47 26,39 36,43 49,31" fill="none" stroke="#06B6D4" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-            <circle cx="49" cy="31" r="4" fill="#FF5A36" stroke="#2D2A32" stroke-width="2"/>
+            <circle cx="49" cy="31" r="4" fill="#FF5A36" stroke="#232129" stroke-width="2"/>
           </svg>
         </div>
         <div class="brand-text">
-          <div class="brand-tagline">365日自動入荷！世界の原料＆日本経済が見てわかる</div>
+          <div class="brand-tagline">365日自動更新・店内見取り図＆経済百科</div>
           <h1 class="brand-title">マーケットスーパー市況館</h1>
         </div>
       </div>
@@ -36,7 +34,7 @@
       <div class="status-board">
         <div class="status-pill" id="market-status-pill">
           <span class="status-dot"></span>
-          <span id="market-status-text">データ読み込み中...</span>
+          <span id="market-status-text">読み込み中...</span>
         </div>
         <div class="status-metrics">
           <div class="metric-chip">
@@ -44,191 +42,169 @@
             <strong class="metric-value" id="meta-usdjpy">--.-- 円/ドル</strong>
           </div>
           <div class="metric-chip">
-            <span class="metric-label">最終更新</span>
+            <span class="metric-label">更新</span>
             <strong class="metric-value" id="meta-updated-at">----/--/--</strong>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- 店舗・フロア・時間軸・通貨コントロールバー -->
-    <nav class="control-deck" aria-label="売り場ナビゲーション">
+    <!-- コントロールデッキ -->
+    <nav class="control-deck" aria-label="売り場操作">
       <div class="control-deck-inner">
         <!-- 店舗切替タブ -->
-        <div class="control-group store-tabs" role="tablist" aria-label="店舗切替">
+        <div class="store-tabs" role="tablist" aria-label="店舗切替">
           <button type="button" class="store-tab active" data-store="supermarket" role="tab" aria-selected="true">
-            <span class="tab-icon">🛒</span>
-            <span class="tab-label">スーパー本館</span>
+            <span>🛒</span><span>スーパー本館</span>
           </button>
           <button type="button" class="store-tab" data-store="specialty_materials" role="tab" aria-selected="false">
-            <span class="tab-icon">🏗️</span>
-            <span class="tab-label">資材専門店</span>
+            <span>🏗️</span><span>資材専門店</span>
           </button>
           <button type="button" class="store-tab" data-store="specialty_energy" role="tab" aria-selected="false">
-            <span class="tab-icon">⚡</span>
-            <span class="tab-label">エネルギー専門店</span>
+            <span>⚡</span><span>エネルギー専門店</span>
           </button>
           <button type="button" class="store-tab" data-store="specialty_food" role="tab" aria-selected="false">
-            <span class="tab-icon">🌾</span>
-            <span class="tab-label">食料専門店</span>
+            <span>🌾</span><span>食料専門店</span>
           </button>
         </div>
 
+        <!-- フロア・比較期間・通貨表示切替 -->
         <div class="control-subrow">
-          <!-- フロア切替 -->
-          <div class="control-group segmented-control" role="group" aria-label="フロア切替">
+          <div class="segmented-control" role="group" aria-label="フロア切替">
             <span class="group-caption">フロア</span>
-            <button type="button" class="seg-btn" data-floor="1F">1F 世界の原料</button>
-            <button type="button" class="seg-btn" data-floor="2F">2F 日本の市場・物価</button>
             <button type="button" class="seg-btn active" data-floor="all">全フロア</button>
+            <button type="button" class="seg-btn" data-floor="1F">1F 世界の原料</button>
+            <button type="button" class="seg-btn" data-floor="2F">2F 日本市場</button>
           </div>
 
-          <!-- 時間軸切替 -->
-          <div class="control-group segmented-control" role="group" aria-label="騰落比較期間">
-            <span class="group-caption">比較期間</span>
+          <div class="segmented-control" role="group" aria-label="比較期間">
+            <span class="group-caption">比較</span>
             <button type="button" class="seg-btn active" data-timeframe="1d">直近(1日)</button>
             <button type="button" class="seg-btn" data-timeframe="1w">1週間</button>
             <button type="button" class="seg-btn" data-timeframe="1m">1ヶ月</button>
             <button type="button" class="seg-btn" data-timeframe="1y">1年</button>
           </div>
 
-          <!-- 通貨表示切替 -->
-          <div class="control-group segmented-control" role="group" aria-label="通貨表示切替">
-            <span class="group-caption">価格表示</span>
+          <div class="segmented-control" role="group" aria-label="価格表示">
+            <span class="group-caption">表示</span>
             <button type="button" class="seg-btn active" data-currency="jpy">円換算 (¥)</button>
-            <button type="button" class="seg-btn" data-currency="raw">元通貨 ($/¥)</button>
-          </div>
-        </div>
-
-        <!-- 絞り込み＆検索バー -->
-        <div class="filter-bar">
-          <div class="badge-filters" role="group" aria-label="値動き絞り込み">
-            <button type="button" class="filter-pill active" data-badge-filter="all">すべて表示</button>
-            <button type="button" class="filter-pill filter-down" data-badge-filter="down">🏷️ 特売・値下がり</button>
-            <button type="button" class="filter-pill filter-up" data-badge-filter="up">🔥 高騰・値上がり</button>
-          </div>
-          <div class="search-box">
-            <span class="search-icon" aria-hidden="true">🔍</span>
-            <input type="search" id="search-input" placeholder="商品名・カテゴリ・キーワードで棚を検索..." aria-label="棚を検索">
+            <button type="button" class="seg-btn" data-currency="raw">元通貨</button>
           </div>
         </div>
       </div>
     </nav>
   </header>
 
-  <!-- メイン売り場コンテンツ -->
-  <main class="store-main">
-    <!-- 店舗案内バナー -->
-    <section class="store-banner" id="store-banner">
-      <div class="store-banner-info">
-        <span class="store-banner-badge" id="store-banner-badge">本館フロア</span>
-        <h2 class="store-banner-title" id="store-banner-title">スーパー本館（主要コモディティ＆日本経済指標）</h2>
-        <p class="store-banner-desc" id="store-banner-desc">世界経済と暮らしの物価を動かす定番20品目を陳列中。商品カードをクリックすると推移グラフと波及マップが開きます。</p>
-      </div>
-      <div class="store-legend" aria-label="値動きカラー凡例">
-        <span class="legend-item legend-bargain">大特価 (-2.5%以下)</span>
-        <span class="legend-item legend-discount">値下がり</span>
-        <span class="legend-item legend-normal">安定</span>
-        <span class="legend-item legend-rising">値上がり</span>
-        <span class="legend-item legend-surge">高騰警報 (+2.5%以上)</span>
-      </div>
-    </section>
-
-    <!-- 本日の目玉コーナー（エンド陳列） -->
-    <section class="endcap-section" id="bargain-endcap" aria-labelledby="endcap-heading">
-      <div class="endcap-header">
-        <div class="endcap-title-wrap">
-          <span class="endcap-pop-tag">本日の目玉！</span>
-          <h2 id="endcap-heading">入り口エンド陳列：注目プライス変動ピックアップ</h2>
+  <!-- メインコンテンツ（コンパクトな見取り図 ＋ 全35品目目録 ＋ クイズ） -->
+  <main class="main-workspace">
+    <!-- 左/上段：店内フロアマップ（見取り図） -->
+    <section class="floormap-panel" aria-labelledby="floormap-heading">
+      <div class="panel-top-bar">
+        <div class="panel-title-group">
+          <span class="store-badge" id="map-store-badge">本館見取り図</span>
+          <h2 id="floormap-heading" class="panel-title">スーパー本館 店内ご案内図</h2>
         </div>
-        <span class="endcap-sub" id="endcap-period-note">選択期間で大きく動いたお買い得品・高騰警戒品</span>
+        <div class="heatmap-legend" aria-label="色分け凡例">
+          <span class="leg-chip leg-down-strong">大特価</span>
+          <span class="leg-chip leg-down">値下がり</span>
+          <span class="leg-chip leg-flat">安定</span>
+          <span class="leg-chip leg-up">値上がり</span>
+          <span class="leg-chip leg-up-strong">高騰警報</span>
+        </div>
       </div>
-      <div class="endcap-grid" id="endcap-grid">
-        <!-- JSで動的描画 -->
+      <p class="panel-subtitle" id="map-store-desc">気になる棚ブロックをタップすると、価格推移グラフ・変動要因・誰が喜び誰が困るかの詳細図鑑が開きます。</p>
+
+      <!-- 平面見取り図の建築フレーム -->
+      <div class="store-blueprint" id="store-blueprint">
+        <!-- JSで外周壁際棚・中央ゴンドラ島・レジ・入り口・専門店テナント入口を描画 -->
       </div>
     </section>
 
-    <!-- 商品棚グリッド表示エリア -->
-    <section class="shelves-wrapper" id="shelf-container" aria-label="商品陳列棚">
-      <!-- JSでカテゴリ別棚を動的描画 -->
+    <!-- 右/下段：全35品目インデックスリスト（目録） -->
+    <section class="catalog-panel" aria-labelledby="catalog-heading">
+      <div class="panel-top-bar">
+        <div class="panel-title-group">
+          <span class="catalog-count-badge" id="catalog-count-badge">全35品目</span>
+          <h2 id="catalog-heading" class="panel-title">全取扱商品・指標リスト</h2>
+        </div>
+        <div class="catalog-scope-tabs" role="group" aria-label="リスト表示範囲">
+          <button type="button" class="scope-btn active" data-list-scope="all">全店舗(35)</button>
+          <button type="button" class="scope-btn" data-list-scope="store">表示中店舗のみ</button>
+        </div>
+      </div>
+
+      <div class="catalog-tools">
+        <input type="search" id="catalog-search" class="catalog-search-input" placeholder="🔍 品目名・カテゴリで検索（例：銅、小麦、鉄鋼、金利）..." aria-label="全品目リストを検索">
+        <div class="catalog-filter-pills" role="group" aria-label="騰落フィルタ">
+          <button type="button" class="mini-filter active" data-list-filter="all">すべて</button>
+          <button type="button" class="mini-filter filter-down" data-list-filter="down">🏷️ 特売・値下がり</button>
+          <button type="button" class="mini-filter filter-up" data-list-filter="up">🔥 高騰・値上がり</button>
+        </div>
+      </div>
+
+      <div class="catalog-scroll-box" id="catalog-list-container">
+        <!-- JSでコンパクトな1行目録リストを描画 -->
+      </div>
     </section>
 
-    <!-- 下部サブフロア：注目チラシ枠エリア ＆ レジ横クイズ枠エリア -->
-    <div class="extra-corners-grid">
-      <!-- 注目チラシ枠エリア -->
-      <section class="corner-card flyer-corner" id="flyer-section" aria-labelledby="flyer-heading">
-        <div class="corner-header flyer-header">
-          <div class="flyer-header-left">
-            <span class="corner-badge">📰 折り込みチラシ</span>
-            <h2 id="flyer-heading">本日の注目市況チラシ＆関連ニュース</h2>
-          </div>
+    <!-- レジ横ミニクイズコーナー -->
+    <section class="quiz-panel" id="quiz-section" aria-labelledby="quiz-heading">
+      <div class="panel-top-bar quiz-top-bar">
+        <div class="panel-title-group">
+          <span class="quiz-badge">🎯 レジ横コーナー</span>
+          <h2 id="quiz-heading" class="panel-title">お買い物ついでに！市況＆経済ミニクイズ</h2>
         </div>
-        <div class="corner-body" id="flyer-content">
-          <p class="corner-placeholder">チラシデータを読み込み中です...</p>
-        </div>
-      </section>
-
-      <!-- レジ横クイズ枠エリア -->
-      <section class="corner-card quiz-corner" id="quiz-section" aria-labelledby="quiz-heading">
-        <div class="corner-header quiz-header">
-          <span class="corner-badge">🎯 レジ横コーナー</span>
-          <h2 id="quiz-heading">お買い物ついでに！市況＆経済ミニクイズ</h2>
-        </div>
-        <div class="corner-body" id="quiz-content">
-          <p class="corner-placeholder">クイズを準備中です...</p>
-        </div>
-      </section>
-    </div>
+      </div>
+      <div id="quiz-content">
+        <!-- quiz_engine.js で描画 -->
+      </div>
+    </section>
   </main>
 
   <footer class="store-footer">
     <p>マーケットスーパー市況館｜学習・定点観測用ビジュアルビューワー（投資助言を目的としたものではありません）</p>
   </footer>
 
-  <!-- 商品詳細モーダルの器 -->
+  <!-- 詳細図鑑モーダル（タップ後に開く濃厚解説ビュー） -->
   <div class="modal-backdrop" id="detail-modal" role="dialog" aria-modal="true" aria-labelledby="modal-item-name" hidden>
     <div class="modal-dialog">
       <div class="modal-top-bar">
         <div class="modal-nav-left">
-          <button type="button" class="modal-back-btn" id="modal-back-btn" hidden>
-            ← 前の商品に戻る
-          </button>
-          <div class="modal-breadcrumbs" id="modal-breadcrumbs">
-            <!-- フロア・店舗・カテゴリ -->
-          </div>
+          <button type="button" class="modal-back-btn" id="modal-back-btn" hidden>← 前の商品に戻る</button>
+          <div class="modal-breadcrumbs" id="modal-breadcrumbs"></div>
         </div>
         <button type="button" class="modal-close-btn" id="modal-close-btn" aria-label="閉じる">✕</button>
       </div>
 
       <div class="modal-scroll-area">
-        <!-- 商品ヘッダー情報 -->
+        <!-- 1. 商品ヘッダー＆Wikipediaリンク -->
         <div class="modal-item-header">
           <div class="modal-title-block">
             <div class="modal-ticker-row">
               <span class="modal-ticker" id="modal-ticker">--</span>
-              <span class="modal-importance" id="modal-importance" aria-label="重要度">★★★★★</span>
+              <span class="modal-importance" id="modal-importance">★★★★★</span>
+              <a class="modal-wiki-link" id="modal-wiki-link" href="#" target="_blank" rel="noopener noreferrer">
+                📖 Wikipediaで詳しく見る ↗
+              </a>
             </div>
             <h2 class="modal-item-name" id="modal-item-name">商品名</h2>
-            <p class="modal-pop-comment" id="modal-pop-comment">POPコメント</p>
+            <p class="modal-pop-comment" id="modal-pop-comment">店員メモ</p>
           </div>
           <div class="modal-seal-wrap">
             <span class="pop-seal modal-pop-seal" id="modal-badge-seal">安定価格</span>
           </div>
         </div>
 
-        <!-- 価格＆騰落サマリーボックス -->
+        <!-- 2. 現在価格＆4期間騰落＆1年レンジバー -->
         <div class="modal-price-panel">
           <div class="modal-main-price-box">
-            <span class="modal-price-caption" id="modal-price-date">最新営業日価格</span>
+            <span class="modal-price-caption" id="modal-price-date">基準日</span>
             <div class="modal-price-jpy" id="modal-price-jpy">-- 円</div>
             <div class="modal-price-raw" id="modal-price-raw">元市場価格: --</div>
           </div>
 
-          <div class="modal-changes-grid" id="modal-changes-grid">
-            <!-- 1d / 1w / 1m / 1y の騰落ピル -->
-          </div>
+          <div class="modal-changes-grid" id="modal-changes-grid"></div>
 
-          <!-- 1年レンジバー -->
           <div class="modal-range-box">
             <div class="range-labels">
               <span>1年最安: <strong id="modal-min-1y">--</strong></span>
@@ -236,13 +212,12 @@
               <span>1年最高: <strong id="modal-max-1y">--</strong></span>
             </div>
             <div class="range-track">
-              <div class="range-fill" id="modal-range-fill"></div>
               <div class="range-pin" id="modal-range-pin" title="現在位置"></div>
             </div>
           </div>
         </div>
 
-        <!-- SVG推移グラフエリア -->
+        <!-- 3. インラインSVG価格推移グラフ -->
         <div class="modal-chart-section">
           <div class="chart-toolbar">
             <h3 class="section-subtitle">📈 価格推移グラフ</h3>
@@ -261,12 +236,10 @@
               </button>
             </div>
           </div>
-          <div class="svg-chart-container" id="svg-chart-container">
-            <!-- svg_chart.js によりインラインSVGを描画 -->
-          </div>
+          <div class="svg-chart-container" id="svg-chart-container"></div>
         </div>
 
-        <!-- 商品解説・経済的意義 -->
+        <!-- 4. 基本解説＆なぜ経済に大事か -->
         <div class="modal-edu-grid">
           <div class="edu-card edu-summary">
             <div class="edu-card-header">📦 この商品はどんなもの？</div>
@@ -278,15 +251,55 @@
           </div>
         </div>
 
-        <!-- 波及マップ（関連商品リンク） -->
+        <!-- 5. なぜ動く？（価格変動の主な要因ドライバー） -->
+        <div class="modal-drivers-box">
+          <h3 class="section-subtitle">⚙️ なぜ高くなる・安くなる？（主な変動要因）</h3>
+          <ul class="drivers-list" id="modal-drivers-list"></ul>
+        </div>
+
+        <!-- 6. 利害関係マップ（上がると／下がると誰が喜び、誰が困るのか） -->
+        <div class="modal-stakeholders-section">
+          <h3 class="section-subtitle">⚖️ 価格が動くと誰が喜び、誰が困るのか？（利害関係）</h3>
+          <div class="stakeholders-grid">
+            <div class="stake-card stake-up">
+              <div class="stake-card-title">🔥 値上がり（高騰）したとき</div>
+              <div class="stake-row">
+                <span class="stake-emoji happy">😊 嬉しい・得する</span>
+                <p id="modal-up-happy">--</p>
+              </div>
+              <div class="stake-row">
+                <span class="stake-emoji sad">💦 悲しい・困る</span>
+                <p id="modal-up-sad">--</p>
+              </div>
+            </div>
+
+            <div class="stake-card stake-down">
+              <div class="stake-card-title">🏷️ 値下がり（特売）したとき</div>
+              <div class="stake-row">
+                <span class="stake-emoji happy">😊 嬉しい・得する</span>
+                <p id="modal-down-happy">--</p>
+              </div>
+              <div class="stake-row">
+                <span class="stake-emoji sad">💦 悲しい・困る</span>
+                <p id="modal-down-sad">--</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 7. 商品の歴史・背景ストーリー -->
+        <div class="modal-history-box">
+          <h3 class="section-subtitle">🏛️ この商品の歴史・背景ストーリー</h3>
+          <p id="modal-history-text">--</p>
+        </div>
+
+        <!-- 8. 価格の波及マップ（関連売り場リンク） -->
         <div class="modal-ripple-section">
           <div class="ripple-header">
             <h3>🔗 価格の波及マップ（この商品が動くと影響を受ける売り場）</h3>
-            <span class="ripple-hint">クリックすると関連商品の棚へ移動します</span>
+            <span class="ripple-hint">タップすると関連商品の図鑑へ移動します</span>
           </div>
-          <div class="modal-ripple-list" id="modal-ripple-list">
-            <!-- JSで関連商品ボタンを動的生成 -->
-          </div>
+          <div class="modal-ripple-list" id="modal-ripple-list"></div>
         </div>
       </div>
     </div>
@@ -294,14 +307,12 @@
 
   <!-- ローカル環境(file://)フォールバック用データスクリプト -->
   <script src="data/market_data.js"></script>
-  <script src="data/flyer_data.js"></script>
   <script src="data/quiz_master_data.js"></script>
 
-  <!-- アプリケーションロジック（機能別分割） -->
+  <!-- アプリケーションロジック -->
   <script src="js/svg_chart.js"></script>
   <script src="js/detail_modal.js"></script>
-  <script src="js/shelf_renderer.js"></script>
-  <script src="js/flyer_board.js"></script>
+  <script src="js/floormap_renderer.js"></script>
   <script src="js/quiz_engine.js"></script>
   <script src="js/main.js"></script>
 </body>

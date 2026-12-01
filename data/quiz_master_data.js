@@ -1,6 +1,6 @@
 // Auto-generated CORS fallback for local file://
 window.QUIZ_MASTER_DATA = {
-  "version": "1.0",
+  "version": "2.0",
   "description": "マーケットスーパー市況館：商品市況・マクロ経済3択知識クイズマスタ（全18問）",
   "questions": [
     {
@@ -26,7 +26,7 @@ window.QUIZ_MASTER_DATA = {
         "約10%値下がりする"
       ],
       "answer_index": 1,
-      "explanation": "日本はエネルギーや穀物の多くをドル建てで輸入しているため、海外相場が横ばいでも円安が進むだけで円換算の仕入れコストが直接跳ね上がります。",
+      "explanation": "日本はエネルギーや食料の多くをドル建てで輸入しているため、海外相場が横ばいでも円安が進むだけで円換算の仕入れコストが直接跳ね上がります。",
       "related_item_id": "usdjpy"
     },
     {

@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
 """
-スーパーマーケット見立て市況ビューワー：365日自動データ取得・加工スクリプト
-- Yahoo Finance から直近365営業日分の履歴を取得（リトライ・セッションフォールバック・前回値継承付き）
+マーケットスーパー市況館：365日自動データ取得・加工スクリプト（RSS廃止版）
+- Yahoo Finance から直近365営業日分の履歴を取得（リトライ・前回値継承・休場日対応）
 - ドル円レートで日本円＋日本単位換算を自動計算
 - 休場日（土日祝）でも騰落率が0.0%に劣化しない営業日ベース比較
-- 公開経済RSSからニュースを収集し、品目キーワードと紐づけたチラシJSONを生成
-- CORS回避用の market_data.js / flyer_data.js も同時出力
+- 出力: data/market.json と ローカル直接開き(file://)用 data/market_data.js
 """
 
 import argparse
@@ -19,8 +18,6 @@ import time
 from zoneinfo import ZoneInfo
 
 try:
-    import feedparser
-    import requests
     import yfinance as yf
     HAS_LIVE_DEPS = True
 except ImportError:
@@ -32,19 +29,16 @@ try:
 except ImportError:
     HAS_CURL_CFFI = False
 
-from items_config import ITEMS_MASTER, RSS_FEEDS
+from items_config import ITEMS_MASTER
 
 JST = ZoneInfo("Asia/Tokyo")
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA_DIR = os.path.join(BASE_DIR, "data")
 MARKET_JSON_PATH = os.path.join(DATA_DIR, "market.json")
 MARKET_JS_PATH = os.path.join(DATA_DIR, "market_data.js")
-FLYER_JSON_PATH = os.path.join(DATA_DIR, "flyer.json")
-FLYER_JS_PATH = os.path.join(DATA_DIR, "flyer_data.js")
 
 
 def create_yf_session():
-    """curl_cffi によるブラウザ偽装セッションを生成（利用可能な場合）"""
     if not HAS_CURL_CFFI:
         return None
     try:
@@ -54,7 +48,6 @@ def create_yf_session():
 
 
 def load_existing_market_data():
-    """前回の market.json が存在すれば読み込み、品目IDをキーにした辞書を返す"""
     if not os.path.exists(MARKET_JSON_PATH):
         return {}
     try:
@@ -68,10 +61,6 @@ def load_existing_market_data():
 
 
 def fetch_ticker_history(ticker_symbol, session=None, max_retries=3):
-    """
-    指定ティッカーの直近約1年半（365営業日確保用）の日足終値履歴を取得する。
-    戻り値: [{"date": "YYYY-MM-DD", "close": float}, ...] (日付昇順)
-    """
     for attempt in range(1, max_retries + 1):
         try:
             if session is not None and attempt == 1:
@@ -94,16 +83,10 @@ def fetch_ticker_history(ticker_symbol, session=None, max_retries=3):
                 if close_val is None or math.isnan(float(close_val)) or float(close_val) <= 0:
                     continue
                 date_str = idx.strftime("%Y-%m-%d")
-                records.append({
-                    "date": date_str,
-                    "close": float(close_val)
-                })
+                records.append({"date": date_str, "close": float(close_val)})
 
             dedup = {r["date"]: r["close"] for r in records}
-            sorted_records = [
-                {"date": d, "close": dedup[d]}
-                for d in sorted(dedup.keys())
-            ]
+            sorted_records = [{"date": d, "close": dedup[d]} for d in sorted(dedup.keys())]
 
             if len(sorted_records) < 2:
                 raise ValueError(f"有効な営業日数が不足しています ({len(sorted_records)}件)")
@@ -113,13 +96,12 @@ def fetch_ticker_history(ticker_symbol, session=None, max_retries=3):
         except Exception as e:
             print(f"[WARN] {ticker_symbol} 取得リトライ ({attempt}/{max_retries}): {e}")
             if attempt < max_retries:
-                time.sleep(random.uniform(1.5, 3.2))
+                time.sleep(random.uniform(1.5, 3.0))
 
     return None
 
 
 def compute_change_pct(values, lookback_days):
-    """指定営業日数前と比較した騰落率（%）を小数第2位で返す"""
     if len(values) < 2:
         return 0.0
     latest = values[-1]
@@ -131,7 +113,6 @@ def compute_change_pct(values, lookback_days):
 
 
 def determine_badge(change_1d, change_1w, range_pos_1y):
-    """騰落率と1年レンジ位置からスーパーの特売・高騰シール種別を自動判定"""
     if change_1d <= -2.5 or (change_1w <= -5.0 and range_pos_1y <= 0.25):
         return {
             "type": "bargain",
@@ -164,7 +145,6 @@ def determine_badge(change_1d, change_1w, range_pos_1y):
 
 
 def round_price_smart(val):
-    """価格の大きさに応じて見やすい桁数で丸める"""
     if val >= 1000:
         return round(val, 1)
     if val >= 10:
@@ -173,7 +153,6 @@ def round_price_smart(val):
 
 
 def build_item_payload(item_cfg, raw_records, usdjpy_map, fallback_usdjpy, today_jst_str):
-    """生の終値履歴と為替マップから、フロントエンド用の完成品目データを構築"""
     history = []
     last_fx = fallback_usdjpy
     sorted_fx_dates = sorted(usdjpy_map.keys())
@@ -261,145 +240,17 @@ def build_item_payload(item_cfg, raw_records, usdjpy_map, fallback_usdjpy, today
         "badge": badge,
         "summary": item_cfg["summary"],
         "why_important": item_cfg["why_important"],
-        "ripple_to": item_cfg["ripple_to"],
-        "keywords": item_cfg["keywords"],
+        "drivers": item_cfg.get("drivers", []),
+        "winners_losers": item_cfg.get("winners_losers", {}),
+        "history_story": item_cfg.get("history_story", ""),
+        "wiki_url": item_cfg.get("wiki_url", ""),
+        "ripple_to": item_cfg.get("ripple_to", []),
         "history": history
     }
 
 
-def fetch_news_and_build_flyer(items_list, now_jst):
-    """公開RSSから経済ニュースを取得し、品目キーワードと紐づけたチラシJSONを生成"""
-    raw_articles = []
-    headers = {
-        "User-Agent": "Mozilla/5.0 (compatible; MarketSupermarketBot/1.0)"
-    }
-
-    for feed_info in RSS_FEEDS:
-        try:
-            resp = requests.get(feed_info["url"], headers=headers, timeout=10)
-            resp.raise_for_status()
-            parsed = feedparser.parse(resp.content)
-            for entry in parsed.entries[:25]:
-                title = getattr(entry, "title", "").strip()
-                link = getattr(entry, "link", "").strip()
-                summary = getattr(entry, "summary", "").strip()
-                published = getattr(entry, "published", now_jst.strftime("%Y-%m-%d %H:%M"))
-                if not title or not link:
-                    continue
-                raw_articles.append({
-                    "source": feed_info["source"],
-                    "title": title,
-                    "link": link,
-                    "summary": summary[:160],
-                    "published": published
-                })
-        except Exception as e:
-            print(f"[WARN] RSS取得スキップ ({feed_info['source']}): {e}")
-
-    seen_titles = set()
-    matched_news = []
-    for art in raw_articles:
-        if art["title"] in seen_titles:
-            continue
-        seen_titles.add(art["title"])
-
-        text_blob = f"{art['title']} {art['summary']}"
-        related_ids = []
-        matched_keywords = []
-        for item in items_list:
-            for kw in item.get("keywords", []):
-                if kw in text_blob:
-                    if item["id"] not in related_ids:
-                        related_ids.append(item["id"])
-                    if kw not in matched_keywords:
-                        matched_keywords.append(kw)
-
-        if related_ids:
-            matched_news.append({
-                "source": art["source"],
-                "title": art["title"],
-                "link": art["link"],
-                "published": art["published"],
-                "related_item_ids": related_ids,
-                "matched_keywords": matched_keywords[:4]
-            })
-
-    sorted_by_1d = sorted(
-        items_list,
-        key=lambda x: abs(x["change_pct"]["1d"]),
-        reverse=True
-    )
-    daily_top3 = []
-    for item in sorted_by_1d[:3]:
-        c1d = item["change_pct"]["1d"]
-        direction = "急騰" if c1d >= 0 else "値下がり"
-        rel_articles = [
-            n for n in matched_news if item["id"] in n["related_item_ids"]
-        ][:2]
-        headline = (
-            f"【{direction} {c1d:+.2f}%】{item['name']}が"
-            f"{item['price_jpy']:,.2f}{item['unit_label']}に！"
-        )
-        daily_top3.append({
-            "item_id": item["id"],
-            "name": item["name"],
-            "floor": item["floor"],
-            "store": item["store"],
-            "price_jpy": item["price_jpy"],
-            "unit_label": item["unit_label"],
-            "change_1d": c1d,
-            "badge_label": item["badge"]["label"],
-            "headline": headline,
-            "pop_note": item["badge"]["pop_comment"],
-            "related_news": rel_articles
-        })
-
-    sorted_by_1w_desc = sorted(
-        items_list,
-        key=lambda x: x["change_pct"]["1w"],
-        reverse=True
-    )
-    top_gainers = [
-        {
-            "item_id": it["id"],
-            "name": it["name"],
-            "floor": it["floor"],
-            "price_jpy": it["price_jpy"],
-            "unit_label": it["unit_label"],
-            "change_1w": it["change_pct"]["1w"]
-        }
-        for it in sorted_by_1w_desc[:3]
-    ]
-    top_losers = [
-        {
-            "item_id": it["id"],
-            "name": it["name"],
-            "floor": it["floor"],
-            "price_jpy": it["price_jpy"],
-            "unit_label": it["unit_label"],
-            "change_1w": it["change_pct"]["1w"]
-        }
-        for it in reversed(sorted_by_1w_desc[-3:])
-    ]
-
-    is_weekend = now_jst.weekday() in (4, 5, 6)
-
-    return {
-        "updated_at": now_jst.strftime("%Y-%m-%d %H:%M:%S JST"),
-        "is_weekend_mode": is_weekend,
-        "daily_top3": daily_top3,
-        "weekly_review": {
-            "top_gainers": top_gainers,
-            "top_losers": top_losers
-        },
-        "news_feed": matched_news[:20]
-    }
-
-
-def write_outputs(market_payload, flyer_payload):
-    """JSONファイルとCORS回避用JSファイルの両方を書き出す"""
+def write_outputs(market_payload):
     os.makedirs(DATA_DIR, exist_ok=True)
-
     with open(MARKET_JSON_PATH, "w", encoding="utf-8") as f:
         json.dump(market_payload, f, ensure_ascii=False, indent=2)
 
@@ -409,18 +260,8 @@ def write_outputs(market_payload, flyer_payload):
         json.dump(market_payload, f, ensure_ascii=False, indent=2)
         f.write(";\n")
 
-    with open(FLYER_JSON_PATH, "w", encoding="utf-8") as f:
-        json.dump(flyer_payload, f, ensure_ascii=False, indent=2)
-
-    with open(FLYER_JS_PATH, "w", encoding="utf-8") as f:
-        f.write("// Auto-generated by fetch_data.py (CORS fallback for local file://)\n")
-        f.write("window.FLYER_DATA = ")
-        json.dump(flyer_payload, f, ensure_ascii=False, indent=2)
-        f.write(";\n")
-
 
 def generate_sample_dataset():
-    """初回動作確認用のリアルな365営業日ダミーデータを生成する"""
     now_jst = datetime.datetime.now(JST)
     today_str = now_jst.strftime("%Y-%m-%d")
 
@@ -432,42 +273,45 @@ def generate_sample_dataset():
         cur -= datetime.timedelta(days=1)
     biz_dates.reverse()
 
-    rng = random.Random(20261130)
-
-    fx_val = 146.0
+    rng = random.Random(20261201)
+    fx_val = 148.0
     usdjpy_records = []
     for d in biz_dates:
-        fx_val *= (1.0 + rng.gauss(0.00015, 0.0045))
-        fx_val = max(135.0, min(162.0, fx_val))
+        fx_val *= (1.0 + rng.gauss(0.00015, 0.0042))
+        fx_val = max(138.0, min(162.0, fx_val))
         usdjpy_records.append({"date": d, "close": round(fx_val, 3)})
 
     usdjpy_map = {r["date"]: r["close"] for r in usdjpy_records}
     latest_fx = usdjpy_records[-1]["close"]
 
     items_output = []
-    for idx, cfg in enumerate(ITEMS_MASTER):
+    for cfg in ITEMS_MASTER:
         if cfg["id"] == "usdjpy":
             raw_recs = usdjpy_records
         else:
-            val = cfg["sample_base"] * rng.uniform(0.88, 1.05)
+            val = cfg["sample_base"] * rng.uniform(0.90, 1.04)
             raw_recs = []
             shock_last_day = 0.0
             if cfg["id"] == "copper":
-                shock_last_day = 0.031
+                shock_last_day = 0.032
             elif cfg["id"] == "wti_oil":
-                shock_last_day = -0.028
+                shock_last_day = -0.029
             elif cfg["id"] == "wheat":
-                shock_last_day = 0.026
+                shock_last_day = 0.027
             elif cfg["id"] == "jp_steel":
                 shock_last_day = -0.026
             elif cfg["id"] == "gold":
-                shock_last_day = 0.015
+                shock_last_day = 0.016
+            elif cfg["id"] == "jp_bank":
+                shock_last_day = 0.021
+            elif cfg["id"] == "coffee":
+                shock_last_day = -0.018
 
             for i, d in enumerate(biz_dates):
                 if i == len(biz_dates) - 1 and shock_last_day != 0.0:
                     val *= (1.0 + shock_last_day)
                 else:
-                    val *= (1.0 + rng.gauss(0.0002, 0.011))
+                    val *= (1.0 + rng.gauss(0.0002, 0.0105))
                 val = max(cfg["sample_base"] * 0.45, val)
                 raw_recs.append({"date": d, "close": val})
 
@@ -477,7 +321,7 @@ def generate_sample_dataset():
 
     market_payload = {
         "meta": {
-            "version": "1.0",
+            "version": "2.0",
             "mode": "sample",
             "updated_at": now_jst.strftime("%Y-%m-%d %H:%M:%S JST"),
             "latest_business_date": biz_dates[-1],
@@ -489,109 +333,11 @@ def generate_sample_dataset():
         "items": items_output
     }
 
-    sample_news = [
-        {
-            "source": "NHKニュース（経済）",
-            "title": "銅の国際価格が急伸 データセンター向け電線需要が拡大",
-            "link": "https://www3.nhk.or.jp/news/",
-            "published": now_jst.strftime("%Y-%m-%d 06:30"),
-            "related_item_ids": ["copper", "jp_nonferrous"],
-            "matched_keywords": ["銅", "データセンター", "電線"]
-        },
-        {
-            "source": "Yahoo!ニュース（経済）",
-            "title": "WTI原油先物が反落 世界的な在庫増加と需要一服で",
-            "link": "https://news.yahoo.co.jp/categories/business",
-            "published": now_jst.strftime("%Y-%m-%d 06:15"),
-            "related_item_ids": ["wti_oil", "brent_oil", "jp_oil"],
-            "matched_keywords": ["WTI", "原油"]
-        },
-        {
-            "source": "Googleニュース（日本・経済）",
-            "title": "シカゴ小麦相場が上昇 主要輸出国の乾燥懸念で買い優勢",
-            "link": "https://news.google.com/",
-            "published": now_jst.strftime("%Y-%m-%d 05:50"),
-            "related_item_ids": ["wheat", "jp_food"],
-            "matched_keywords": ["小麦", "穀物"]
-        },
-        {
-            "source": "NHKニュース（経済）",
-            "title": "国内鉄鋼各社 建設向け鋼材の需給動向を注視",
-            "link": "https://www3.nhk.or.jp/news/",
-            "published": now_jst.strftime("%Y-%m-%d 05:30"),
-            "related_item_ids": ["jp_steel", "jp_construction"],
-            "matched_keywords": ["鉄鋼", "鋼材", "建設"]
-        }
-    ]
-
-    sorted_by_1d = sorted(
-        items_output,
-        key=lambda x: abs(x["change_pct"]["1d"]),
-        reverse=True
-    )
-    daily_top3 = []
-    for item in sorted_by_1d[:3]:
-        c1d = item["change_pct"]["1d"]
-        direction = "急騰" if c1d >= 0 else "値下がり"
-        rel_articles = [
-            n for n in sample_news if item["id"] in n["related_item_ids"]
-        ][:2]
-        daily_top3.append({
-            "item_id": item["id"],
-            "name": item["name"],
-            "floor": item["floor"],
-            "store": item["store"],
-            "price_jpy": item["price_jpy"],
-            "unit_label": item["unit_label"],
-            "change_1d": c1d,
-            "badge_label": item["badge"]["label"],
-            "headline": f"【{direction} {c1d:+.2f}%】{item['name']}が{item['price_jpy']:,.2f}{item['unit_label']}に！",
-            "pop_note": item["badge"]["pop_comment"],
-            "related_news": rel_articles
-        })
-
-    sorted_by_1w_desc = sorted(
-        items_output,
-        key=lambda x: x["change_pct"]["1w"],
-        reverse=True
-    )
-    flyer_payload = {
-        "updated_at": now_jst.strftime("%Y-%m-%d %H:%M:%S JST"),
-        "is_weekend_mode": now_jst.weekday() in (4, 5, 6),
-        "daily_top3": daily_top3,
-        "weekly_review": {
-            "top_gainers": [
-                {
-                    "item_id": it["id"],
-                    "name": it["name"],
-                    "floor": it["floor"],
-                    "price_jpy": it["price_jpy"],
-                    "unit_label": it["unit_label"],
-                    "change_1w": it["change_pct"]["1w"]
-                }
-                for it in sorted_by_1w_desc[:3]
-            ],
-            "top_losers": [
-                {
-                    "item_id": it["id"],
-                    "name": it["name"],
-                    "floor": it["floor"],
-                    "price_jpy": it["price_jpy"],
-                    "unit_label": it["unit_label"],
-                    "change_1w": it["change_pct"]["1w"]
-                }
-                for it in reversed(sorted_by_1w_desc[-3:])
-            ]
-        },
-        "news_feed": sample_news
-    }
-
-    write_outputs(market_payload, flyer_payload)
+    write_outputs(market_payload)
     print(f"[OK] サンプルデータを生成しました: {len(items_output)}品目")
 
 
 def run_live_fetch():
-    """本番データ自動取得メイン処理"""
     if not HAS_LIVE_DEPS:
         print("[ERROR] 必要なライブラリが未インストールです。pip install -r scripts/requirements.txt を実行してください。")
         sys.exit(1)
@@ -619,7 +365,6 @@ def run_live_fetch():
 
     usdjpy_map = {r["date"]: r["close"] for r in usdjpy_records}
     latest_fx = usdjpy_records[-1]["close"]
-    print(f"[INFO] 基準ドル円レート ({usdjpy_records[-1]['date']}): {latest_fx:.2f} 円")
 
     items_output = []
     success_count = 0
@@ -632,7 +377,7 @@ def run_live_fetch():
         if item_id == "usdjpy":
             raw_records = usdjpy_records
         else:
-            time.sleep(random.uniform(1.0, 2.2))
+            time.sleep(random.uniform(0.9, 1.9))
             raw_records = fetch_ticker_history(cfg["ticker"], session=session)
 
         if raw_records is not None:
@@ -644,6 +389,9 @@ def run_live_fetch():
             cached_item = existing_map[item_id]
             cached_item["fetch_status"] = "cached"
             cached_item["is_market_closed"] = True
+            for meta_key in ("summary", "why_important", "drivers", "winners_losers", "history_story", "wiki_url", "ripple_to"):
+                if meta_key in cfg:
+                    cached_item[meta_key] = cfg[meta_key]
             items_output.append(cached_item)
             fallback_count += 1
         else:
@@ -658,7 +406,7 @@ def run_live_fetch():
 
     market_payload = {
         "meta": {
-            "version": "1.0",
+            "version": "2.0",
             "mode": "live",
             "updated_at": now_jst.strftime("%Y-%m-%d %H:%M:%S JST"),
             "latest_business_date": overall_latest_date,
@@ -670,18 +418,13 @@ def run_live_fetch():
         "items": items_output
     }
 
-    flyer_payload = fetch_news_and_build_flyer(items_output, now_jst)
-    write_outputs(market_payload, flyer_payload)
+    write_outputs(market_payload)
     print(f"=== 完了: 成功 {success_count}品目 / 前回値継承 {fallback_count}品目 ===")
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="スーパー見立て市況データ取得スクリプト")
-    parser.add_argument(
-        "--generate-sample",
-        action="store_true",
-        help="外部通信を行わず初回動作確認用のサンプルJSON/JSを生成する"
-    )
+    parser = argparse.ArgumentParser(description="マーケットスーパー市況館データ取得スクリプト")
+    parser.add_argument("--generate-sample", action="store_true", help="サンプルJSON/JSを生成する")
     args = parser.parse_args()
 
     if args.generate_sample:

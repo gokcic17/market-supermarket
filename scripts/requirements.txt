@@ -1,4 +1,2 @@
 yfinance>=0.2.50
 curl_cffi>=0.7.0
-requests>=2.31.0
-feedparser>=6.0.11
