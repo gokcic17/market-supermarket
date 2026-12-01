@@ -1,16 +1,18 @@
 /**
  * detail_modal.js
- * 商品詳細図鑑モーダル（SVGグラフ・変動要因・利害関係・歴史・Wikipedia・波及マップ連続遷移）
+ * 商品詳細図鑑モーダル（SVGグラフ・一般的上昇/下落要因・利害関係・歴史・Wikipedia・波及マップ）
  */
 
 window.DetailModal = (function () {
   "use strict";
 
-  const STORE_NAMES = {
-    supermarket: "スーパー本館",
-    specialty_materials: "資材専門店",
-    specialty_energy: "エネルギー専門店",
-    specialty_food: "食料専門店"
+  const ZONE_NAMES = {
+    base_energy: "為替・エネルギー基幹棚",
+    metal_materials: "金属・建材・実物資産棚",
+    food_agro: "穀物・食料原料棚",
+    jp_macro_finance: "日本株・金利・商社島",
+    jp_infra_material: "国内鉄鋼・建設・物流棚",
+    jp_life_tech: "国内電力・食品・半導体棚"
   };
 
   let allItemsMap = {};
@@ -23,6 +25,21 @@ window.DetailModal = (function () {
     if (Array.isArray(items)) {
       items.forEach(function (it) { allItemsMap[it.id] = it; });
     }
+  }
+
+  function highlightKeywords(text) {
+    if (!text) return "";
+    let escaped = String(text)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+
+    // 重要キーワードや専門用語を視覚装飾（シンタックスハイライト風）
+    escaped = escaped.replace(/(『[^』]+』|「[^」]+」)/g, '<span class="kw-term">$1</span>');
+    escaped = escaped.replace(/(円安|利上げ|減産|高騰|上昇|インフレ|逼迫|干ばつ|霜害|ストライキ)/g, '<span class="kw-up">$1</span>');
+    escaped = escaped.replace(/(円高|利下げ|増産|下落|デフレ|豊作|過剰|鈍化)/g, '<span class="kw-down">$1</span>');
+    escaped = escaped.replace(/(OPECプラス|FRB|ECB|日銀|LNG|WTI|TOPIX|J-REIT|NYMEX|CBOT|EV|AI)/g, '<code class="kw-code">$1</code>');
+    return escaped;
   }
 
   function formatChange(pct) {
@@ -82,8 +99,8 @@ window.DetailModal = (function () {
 
     const breadcrumbs = document.getElementById("modal-breadcrumbs");
     breadcrumbs.innerHTML =
-      '<span class="crumb-tag">' + (STORE_NAMES[item.store] || item.store) + "</span>" +
       '<span class="crumb-tag">' + item.floor + "フロア</span>" +
+      '<span class="crumb-tag">' + (ZONE_NAMES[item.zone] || item.category) + "</span>" +
       '<span class="crumb-tag">' + item.category + "</span>";
 
     document.getElementById("modal-ticker").textContent = "CODE: " + item.ticker;
@@ -92,17 +109,20 @@ window.DetailModal = (function () {
 
     const wikiLink = document.getElementById("modal-wiki-link");
     if (wikiLink) {
-      if (item.wiki_url) {
-        wikiLink.href = item.wiki_url;
-        wikiLink.style.display = "inline-flex";
-      } else {
-        wikiLink.href = "https://ja.wikipedia.org/wiki/" + encodeURIComponent(item.short_name);
-        wikiLink.style.display = "inline-flex";
-      }
+      wikiLink.href = item.wiki_url || ("https://ja.wikipedia.org/wiki/" + encodeURIComponent(item.short_name));
     }
 
     document.getElementById("modal-item-name").textContent = item.name;
-    document.getElementById("modal-pop-comment").textContent = "💬 店員メモ：" + (item.badge ? item.badge.pop_comment : "");
+
+    // 市況ちゃんの表情連動メモ
+    const c1d = item.change_pct ? (item.change_pct["1d"] || 0) : 0;
+    const mascotMood = c1d >= 1.5 ? "shock" : c1d <= -1.5 ? "sad" : "happy";
+    const mascotSlot = document.getElementById("modal-mascot-svg");
+    if (mascotSlot && window.ShikyoMascot) {
+      mascotSlot.innerHTML = window.ShikyoMascot.getSvg(mascotMood, 42);
+    }
+    document.getElementById("modal-pop-comment").textContent =
+      "市況ちゃんメモ：" + (item.badge ? item.badge.pop_comment : "");
 
     const seal = document.getElementById("modal-badge-seal");
     const badgeType = item.badge ? item.badge.type : "normal";
@@ -142,27 +162,42 @@ window.DetailModal = (function () {
     const posPct = Math.max(4, Math.min(96, (stats1y.range_pos || 0.5) * 100));
     document.getElementById("modal-range-pin").style.left = posPct.toFixed(1) + "%";
 
-    // 基本解説
-    document.getElementById("modal-summary-text").textContent = item.summary || "";
-    document.getElementById("modal-why-text").textContent = item.why_important || "";
+    // 基本解説（キーワード装飾付き）
+    document.getElementById("modal-summary-text").innerHTML = highlightKeywords(item.summary || "");
+    document.getElementById("modal-why-text").innerHTML = highlightKeywords(item.why_important || "");
 
-    // 変動要因（ドライバー）
-    const driversList = document.getElementById("modal-drivers-list");
-    const drivers = Array.isArray(item.drivers) ? item.drivers : [];
-    driversList.innerHTML = drivers.length > 0
-      ? drivers.map(function (d) { return "<li>" + d + "</li>"; }).join("")
-      : "<li>需給バランスおよび為替・金利動向によって変動します。</li>";
+    // 一般的な上昇要因・下落要因
+    const upList = document.getElementById("modal-up-factors-list");
+    const downList = document.getElementById("modal-down-factors-list");
+    const upFactors = Array.isArray(item.up_factors) ? item.up_factors : [];
+    const downFactors = Array.isArray(item.down_factors) ? item.down_factors : [];
+
+    upList.innerHTML = upFactors.length > 0
+      ? upFactors.map(function (f) { return "<li>" + highlightKeywords(f) + "</li>"; }).join("")
+      : "<li>需要の増加や供給制約、円安進行などが重なると上昇しやすくなります。</li>";
+
+    downList.innerHTML = downFactors.length > 0
+      ? downFactors.map(function (f) { return "<li>" + highlightKeywords(f) + "</li>"; }).join("")
+      : "<li>供給の増加や需要鈍化、円高進行などが重なると下落しやすくなります。</li>";
+
+    const upBox = document.getElementById("modal-up-factor-box");
+    const downBox = document.getElementById("modal-down-factor-box");
+    if (upBox && downBox) {
+      upBox.classList.toggle("is-active-direction", c1d > 0.2);
+      downBox.classList.toggle("is-active-direction", c1d < -0.2);
+    }
 
     // 利害関係（誰が喜び誰が困るか）
     const wl = item.winners_losers || {};
-    document.getElementById("modal-up-happy").textContent = wl.up_happy || "生産者・資源保有企業など";
-    document.getElementById("modal-up-sad").textContent = wl.up_sad || "原料調達企業・一般消費者など";
-    document.getElementById("modal-down-happy").textContent = wl.down_happy || "調達コストが下がる企業・消費者など";
-    document.getElementById("modal-down-sad").textContent = wl.down_sad || "生産者・在庫保有企業など";
+    document.getElementById("modal-up-happy").innerHTML = highlightKeywords(wl.up_happy || "生産者・資源保有企業など");
+    document.getElementById("modal-up-sad").innerHTML = highlightKeywords(wl.up_sad || "原料調達企業・一般消費者など");
+    document.getElementById("modal-down-happy").innerHTML = highlightKeywords(wl.down_happy || "調達コストが下がる企業・消費者など");
+    document.getElementById("modal-down-sad").innerHTML = highlightKeywords(wl.down_sad || "生産者・在庫保有企業など");
 
     // 歴史ストーリー
-    document.getElementById("modal-history-text").textContent =
-      item.history_story || "世界の産業発展とともに取引規模が拡大してきた重要指標です。";
+    document.getElementById("modal-history-text").innerHTML = highlightKeywords(
+      item.history_story || "世界の産業発展とともに取引規模が拡大してきた重要指標です。"
+    );
 
     // 波及マップ
     const rippleContainer = document.getElementById("modal-ripple-list");
@@ -173,12 +208,12 @@ window.DetailModal = (function () {
     rippleContainer.innerHTML = linkedItems.length === 0
       ? '<span style="font-size:0.82rem;color:#6B7280;">関連品目データはありません</span>'
       : linkedItems.map(function (rel) {
-          const c1d = rel.change_pct ? rel.change_pct["1d"] : 0;
+          const r1d = rel.change_pct ? rel.change_pct["1d"] : 0;
           return (
             '<button type="button" class="ripple-link-btn" data-ripple-id="' + rel.id + '">' +
             '<span class="ripple-floor-pill">' + rel.floor + "</span>" +
             "<span>" + rel.short_name + "</span>" +
-            '<span class="ripple-change-tag ' + getChangeClass(c1d) + '">' + formatChange(c1d) + "</span>" +
+            '<span class="ripple-change-tag ' + getChangeClass(r1d) + '">' + formatChange(r1d) + "</span>" +
             "</button>"
           );
         }).join("");

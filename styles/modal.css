@@ -1,5 +1,5 @@
 /* ==========================================================================
-   modal.css: 詳細図鑑モーダル（推移グラフ・変動要因・利害関係・歴史・Wikipedia）
+   modal.css: 詳細図鑑モーダル（推移グラフ・上昇/下落要因・利害関係・歴史・Wikipedia）
    ========================================================================== */
 
 .modal-backdrop {
@@ -33,19 +33,13 @@
 }
 
 @keyframes modalSlideUp {
-  from {
-    opacity: 0;
-    transform: translateY(18px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .modal-top-bar {
   background: #F4EFE6;
-  padding: 10px 16px;
+  padding: 10px 14px;
   border-bottom: 2.5px solid var(--border-dark);
   display: flex;
   align-items: center;
@@ -57,15 +51,15 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 6px;
 }
 
 .modal-back-btn {
   background: var(--pop-yellow);
   border: 2px solid var(--border-dark);
   border-radius: var(--radius-pill);
-  padding: 4px 12px;
-  font-size: 0.78rem;
+  padding: 4px 11px;
+  font-size: 0.76rem;
   font-weight: 900;
   box-shadow: 1.5px 2px 0 var(--border-dark);
 }
@@ -73,8 +67,8 @@
 .modal-breadcrumbs {
   display: flex;
   flex-wrap: wrap;
-  gap: 5px;
-  font-size: 0.76rem;
+  gap: 4px;
+  font-size: 0.74rem;
   font-weight: 800;
 }
 
@@ -100,38 +94,32 @@
   flex-shrink: 0;
 }
 
-.modal-close-btn:hover {
-  background: #FFE4E6;
-  color: #E11D48;
-}
-
 .modal-scroll-area {
-  padding: 16px 20px 26px;
+  padding: 14px 18px 26px;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
 }
 
-/* 商品ヘッダー＆Wikipediaボタン */
 .modal-item-header {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
 }
 
 .modal-ticker-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   margin-bottom: 4px;
 }
 
 .modal-ticker {
   font-family: monospace;
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   font-weight: 700;
   padding: 2px 7px;
   border-radius: 5px;
@@ -140,7 +128,7 @@
 }
 
 .modal-importance {
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   color: #D97706;
   font-weight: 800;
 }
@@ -149,7 +137,7 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 0.76rem;
+  font-size: 0.74rem;
   font-weight: 800;
   padding: 2px 10px;
   border-radius: var(--radius-pill);
@@ -165,25 +153,37 @@
 
 .modal-item-name {
   margin: 0 0 4px;
-  font-size: 1.42rem;
+  font-size: 1.36rem;
   font-weight: 900;
+}
+
+.modal-mascot-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #FFF7ED;
+  border: 1.5px solid #FDBA74;
+  border-radius: var(--radius-md);
+  padding: 4px 10px;
+  margin-top: 4px;
 }
 
 .modal-pop-comment {
   margin: 0;
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: var(--text-sub);
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: #9A3412;
 }
 
 .pop-seal {
   display: inline-block;
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   font-weight: 900;
-  padding: 5px 12px;
+  padding: 5px 11px;
   border-radius: var(--radius-pill);
   border: 2px solid var(--border-dark);
   box-shadow: 2px 2px 0 var(--border-dark);
+  white-space: nowrap;
 }
 
 .pop-seal.seal-bargain { background: var(--pop-yellow); color: #0369A1; }
@@ -200,18 +200,18 @@
   padding: 12px 14px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
 }
 
 .modal-main-price-box {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 10px;
+  gap: 8px;
 }
 
 .modal-price-caption {
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-weight: 800;
   background: #F4EFE6;
   padding: 2px 8px;
@@ -220,40 +220,40 @@
 }
 
 .modal-price-jpy {
-  font-size: 1.85rem;
+  font-size: 1.78rem;
   font-weight: 900;
   font-variant-numeric: tabular-nums;
 }
 
 .modal-price-raw {
-  font-size: 0.86rem;
+  font-size: 0.84rem;
   font-weight: 700;
   color: var(--text-sub);
 }
 
 .modal-changes-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
 }
 
 .period-change-card {
   background: #FAF8F3;
   border: 1.5px solid var(--border-light);
   border-radius: var(--radius-sm);
-  padding: 6px 8px;
+  padding: 6px;
   text-align: center;
 }
 
 .period-change-label {
   display: block;
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 700;
   color: var(--text-sub);
 }
 
 .period-change-val {
-  font-size: 0.98rem;
+  font-size: 0.94rem;
   font-weight: 900;
   font-variant-numeric: tabular-nums;
 }
@@ -264,7 +264,7 @@
 
 .modal-range-box {
   background: #FAF8F3;
-  padding: 8px 12px;
+  padding: 8px 10px;
   border-radius: var(--radius-sm);
   border: 1.5px solid var(--border-light);
 }
@@ -272,7 +272,7 @@
 .range-labels {
   display: flex;
   justify-content: space-between;
-  font-size: 0.75rem;
+  font-size: 0.74rem;
   color: var(--text-sub);
   margin-bottom: 5px;
 }
@@ -315,7 +315,7 @@
 
 .section-subtitle {
   margin: 0 0 8px;
-  font-size: 0.96rem;
+  font-size: 0.94rem;
   font-weight: 900;
 }
 
@@ -341,7 +341,7 @@
   background: transparent;
   padding: 4px 9px;
   border-radius: var(--radius-pill);
-  font-size: 0.75rem;
+  font-size: 0.74rem;
   font-weight: 800;
   color: var(--text-sub);
 }
@@ -356,7 +356,7 @@
   background: #FFFFFF;
   padding: 3px 9px;
   border-radius: var(--radius-pill);
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-weight: 800;
   color: var(--text-sub);
 }
@@ -370,7 +370,7 @@
 .svg-chart-container {
   position: relative;
   width: 100%;
-  min-height: 230px;
+  min-height: 220px;
   background: #FFFDF9;
   border: 1.5px solid var(--border-light);
   border-radius: var(--radius-sm);
@@ -390,7 +390,7 @@
   color: #FFFFFF;
   padding: 7px 10px;
   border-radius: 8px;
-  font-size: 0.75rem;
+  font-size: 0.74rem;
   line-height: 1.4;
   z-index: 10;
   white-space: nowrap;
@@ -400,21 +400,21 @@
 /* 基本解説2カラム */
 .modal-edu-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
 }
 
 .edu-card {
   border: 2px solid var(--border-dark);
   border-radius: var(--radius-md);
-  padding: 12px 14px;
+  padding: 11px 13px;
 }
 
 .edu-summary { background: #F0F9FF; }
 .edu-importance { background: #FFFBEB; }
 
 .edu-card-header {
-  font-size: 0.85rem;
+  font-size: 0.84rem;
   font-weight: 900;
   margin-bottom: 5px;
 }
@@ -422,10 +422,10 @@
 .edu-card p {
   margin: 0;
   font-size: 0.84rem;
-  line-height: 1.6;
+  line-height: 1.65;
 }
 
-/* 変動要因ドライバー */
+/* 一般的な上昇要因・下落要因の2カラム */
 .modal-drivers-box {
   background: #FFFFFF;
   border: 2px solid var(--border-dark);
@@ -433,17 +433,50 @@
   padding: 12px 14px;
 }
 
+.factors-split-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.factor-col {
+  border: 2px solid var(--border-light);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+}
+
+.factor-up-col {
+  background: #FFF5F5;
+  border-color: #FDA4AF;
+}
+
+.factor-down-col {
+  background: #F0F9FF;
+  border-color: #7DD3FC;
+}
+
+.factor-col.is-active-direction {
+  border-width: 2.5px;
+  box-shadow: 2px 2px 0 rgba(45, 42, 50, 0.75);
+}
+
+.factor-col-title {
+  font-size: 0.82rem;
+  font-weight: 900;
+  margin-bottom: 6px;
+}
+
 .drivers-list {
   margin: 0;
-  padding-left: 20px;
+  padding-left: 18px;
   display: flex;
   flex-direction: column;
   gap: 5px;
-  font-size: 0.84rem;
+  font-size: 0.82rem;
   line-height: 1.55;
 }
 
-/* 利害関係（誰が喜び誰が困るか） */
+/* 利害関係 */
 .modal-stakeholders-section {
   background: #FFFFFF;
   border: 2px solid var(--border-dark);
@@ -453,7 +486,7 @@
 
 .stakeholders-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
 }
 
@@ -470,7 +503,7 @@
 .stake-down { background: #ECFEFF; border-color: #06B6D4; }
 
 .stake-card-title {
-  font-size: 0.86rem;
+  font-size: 0.84rem;
   font-weight: 900;
   padding-bottom: 5px;
   border-bottom: 1.5px dashed rgba(45, 42, 50, 0.25);
@@ -497,10 +530,10 @@
 .stake-row p {
   margin: 2px 0 0;
   font-size: 0.82rem;
-  line-height: 1.5;
+  line-height: 1.55;
 }
 
-/* 商品の歴史・背景ストーリー */
+/* 歴史ストーリー */
 .modal-history-box {
   background: #FAF6EE;
   border: 2px solid var(--border-dark);
@@ -510,8 +543,8 @@
 
 .modal-history-box p {
   margin: 0;
-  font-size: 0.85rem;
-  line-height: 1.65;
+  font-size: 0.84rem;
+  line-height: 1.7;
 }
 
 /* 波及マップ */
@@ -533,12 +566,12 @@
 
 .ripple-header h3 {
   margin: 0;
-  font-size: 0.92rem;
+  font-size: 0.9rem;
   font-weight: 900;
 }
 
 .ripple-hint {
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-weight: 700;
   color: var(--text-sub);
 }
@@ -556,8 +589,8 @@
   background: #FFFFFF;
   border: 2px solid var(--border-dark);
   border-radius: var(--radius-md);
-  padding: 6px 11px;
-  font-size: 0.82rem;
+  padding: 6px 10px;
+  font-size: 0.8rem;
   font-weight: 800;
   box-shadow: 2px 2px 0 var(--border-dark);
 }
@@ -567,14 +600,14 @@
 }
 
 .ripple-floor-pill {
-  font-size: 0.66rem;
+  font-size: 0.64rem;
   padding: 1px 5px;
   border-radius: 4px;
   background: #EAE5D9;
 }
 
 .ripple-change-tag {
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-weight: 900;
   padding: 1px 6px;
   border-radius: var(--radius-pill);
@@ -584,7 +617,6 @@
 .ripple-change-tag.is-down { background: #CFFAFE; color: #0369A1; }
 .ripple-change-tag.is-flat { background: #F3F4F6; color: #4B5563; }
 
-/* スマホ縦画面ではボトムシート風に下寄せ表示 */
 @media (max-width: 680px) {
   .modal-backdrop {
     align-items: flex-end;
@@ -597,13 +629,14 @@
     border-bottom: none;
   }
   .modal-changes-grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .modal-edu-grid,
+  .factors-split-grid,
   .stakeholders-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .modal-item-name {
-    font-size: 1.22rem;
+    font-size: 1.2rem;
   }
 }

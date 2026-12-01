@@ -1,12 +1,12 @@
 /**
  * quiz_engine.js
- * レジ横ミニクイズエンジン（ライブ相場クイズ ＋ 経済知識クイズのハイブリッド出題）
+ * レジ横ミニクイズエンジン（ライブ相場クイズ ＋ 経済知識クイズ ＋ 市況ちゃんリアクション）
  */
 
 window.QuizEngine = (function () {
   "use strict";
 
-  const STORAGE_KEY = "market_supermarket_quiz_stats_v2";
+  const STORAGE_KEY = "market_supermarket_quiz_stats_v3";
   let masterQuestions = [];
   let marketItems = [];
   let currentQuestion = null;
@@ -162,6 +162,7 @@ window.QuizEngine = (function () {
     const accuracy = stats.totalAnswered > 0 ? Math.round((stats.totalCorrect / stats.totalAnswered) * 100) : 0;
     const badgeClass = currentQuestion.isLive ? "type-live" : "type-knowledge";
     const badgeLabel = currentQuestion.isLive ? "📊 ライブ相場クイズ" : "🎓 経済知識クイズ";
+    const idleMascot = window.ShikyoMascot ? window.ShikyoMascot.getSvg("greet", 44) : "🐧";
 
     const choicesHtml = currentQuestion.choices.map(function (choiceText, idx) {
       return (
@@ -190,8 +191,9 @@ window.QuizEngine = (function () {
       '<div class="quiz-choices-list" id="quiz-choices-list">' + choicesHtml + "</div>" +
       "</div>" +
       '<div id="quiz-feedback-area">' +
-      '<div style="padding:16px;border:2px dashed #CBD5E1;border-radius:12px;color:#64748B;font-size:0.82rem;">' +
-      "👈 左の3択から答えを選ぶと、ここに詳しい解説と関連商品の図鑑ボタンが表示されます。" +
+      '<div style="padding:14px;border:2px dashed #CBD5E1;border-radius:12px;color:#475569;font-size:0.82rem;display:flex;align-items:center;gap:10px;">' +
+      '<span style="flex-shrink:0;">' + idleMascot + "</span>" +
+      "<span>3択から答えを選んでね！市況ちゃんが解説と関連商品の図鑑を案内するペン♪</span>" +
       "</div>" +
       "</div>" +
       "</div>";
@@ -231,11 +233,17 @@ window.QuizEngine = (function () {
       const relBtn = relItem
         ? '<button type="button" class="quiz-related-btn" data-quiz-jump-id="' + relItem.id + '">📖 「' + relItem.short_name + '」の詳細図鑑を開く</button>'
         : "";
+      const reactMascot = window.ShikyoMascot
+        ? window.ShikyoMascot.getSvg(isCorrect ? "happy" : "shock", 46)
+        : "🐧";
 
       feedbackArea.innerHTML =
         '<div class="quiz-feedback-box ' + (isCorrect ? "" : "is-incorrect") + '">' +
+        '<div class="quiz-verdict-row">' +
+        '<span style="flex-shrink:0;">' + reactMascot + "</span>" +
         '<div class="quiz-verdict ' + (isCorrect ? "is-ok" : "is-ng") + '">' +
-        (isCorrect ? "⭕ 大正解！お見事です！" : "❌ 残念！正解は「" + currentQuestion.choices[currentQuestion.answer_index] + "」") +
+        (isCorrect ? "⭕ 大正解！お見事ペン！" : "❌ おしい！正解は「" + currentQuestion.choices[currentQuestion.answer_index] + "」") +
+        "</div>" +
         "</div>" +
         '<p class="quiz-explanation">' + currentQuestion.explanation + "</p>" +
         '<div class="quiz-action-row">' +

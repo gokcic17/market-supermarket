@@ -1,6 +1,6 @@
 // Auto-generated CORS fallback for local file://
 window.QUIZ_MASTER_DATA = {
-  "version": "2.0",
+  "version": "3.0",
   "description": "マーケットスーパー市況館：商品市況・マクロ経済3択知識クイズマスタ（全18問）",
   "questions": [
     {

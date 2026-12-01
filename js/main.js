@@ -1,12 +1,13 @@
 /**
  * main.js
- * アプリケーション初期化・データロード（JSON fetch + ローカルJSフォールバック）・状態一元管理
+ * アプリケーション初期化・データロード・タブ切替・市況ちゃんコメント制御
  */
 
 (function () {
   "use strict";
 
   const appState = {
+    viewTab: "map",
     store: "supermarket",
     floor: "all",
     timeframe: "1d",
@@ -44,6 +45,39 @@
     }
   }
 
+  function updateMascotCommentary(items) {
+    const svgBox = document.getElementById("header-mascot-svg");
+    const textBox = document.getElementById("header-mascot-text");
+    if (!svgBox || !textBox || !Array.isArray(items) || items.length === 0) return;
+
+    const tf = appState.timeframe;
+    const sorted = items.slice().sort(function (a, b) {
+      return Math.abs((b.change_pct && b.change_pct[tf]) || 0) - Math.abs((a.change_pct && a.change_pct[tf]) || 0);
+    });
+    const topMover = sorted[0];
+    const pct = (topMover.change_pct && topMover.change_pct[tf]) || 0;
+    const sign = pct > 0 ? "+" : "";
+
+    let mood = "greet";
+    let msg = "全35品目が勢揃い！気になる棚をタップして図鑑を見てねペン♪";
+
+    if (pct >= 2.0) {
+      mood = "shock";
+      msg = "高騰警報！「" + topMover.short_name + "」が " + sign + pct.toFixed(2) + "% 急上昇中ペン！";
+    } else if (pct <= -2.0) {
+      mood = "happy";
+      msg = "大特価！「" + topMover.short_name + "」が " + pct.toFixed(2) + "% お買い得水準だペン！";
+    } else {
+      mood = "greet";
+      msg = "注目は「" + topMover.short_name + "（" + sign + pct.toFixed(2) + "%）」！配置で覚えようペン♪";
+    }
+
+    if (window.ShikyoMascot) {
+      svgBox.innerHTML = window.ShikyoMascot.getSvg(mood, 50);
+    }
+    textBox.textContent = msg;
+  }
+
   function updateHeaderMeta(meta, items) {
     const updatedAtEl = document.getElementById("meta-updated-at");
     const usdjpyEl = document.getElementById("meta-usdjpy");
@@ -67,6 +101,20 @@
     }
   }
 
+  function switchViewTab(tabId) {
+    appState.viewTab = tabId;
+    document.querySelectorAll(".view-tab-btn").forEach(function (btn) {
+      const isActive = btn.getAttribute("data-view-tab") === tabId;
+      btn.classList.toggle("active", isActive);
+      btn.setAttribute("aria-selected", String(isActive));
+    });
+
+    const mapPanel = document.getElementById("view-panel-map");
+    const listPanel = document.getElementById("view-panel-list");
+    if (mapPanel) mapPanel.hidden = (tabId !== "map");
+    if (listPanel) listPanel.hidden = (tabId !== "list");
+  }
+
   function switchStore(storeId) {
     appState.store = storeId;
     document.querySelectorAll(".store-tab").forEach(function (b) {
@@ -80,9 +128,18 @@
   function refreshView() {
     if (!marketData || !Array.isArray(marketData.items)) return;
     window.FloorMapRenderer.renderAll(marketData.items, appState);
+    updateMascotCommentary(marketData.items);
   }
 
   function bindControls() {
+    // ビュー切替タブ（店内フロアマップ ⇄ 全35品目リスト）
+    document.querySelectorAll(".view-tab-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        const tabId = btn.getAttribute("data-view-tab");
+        if (tabId) switchViewTab(tabId);
+      });
+    });
+
     // 店舗切替タブ
     document.querySelectorAll(".store-tab").forEach(function (btn) {
       btn.addEventListener("click", function () {
@@ -155,12 +212,11 @@
       });
     }
 
-    // 見取り図ブロック・目録行・テナント入口クリック（イベント委譲）
+    // 見取り図セル・目録行・レジ横クイズボタンクリック（イベント委譲）
     document.addEventListener("click", function (e) {
-      const tenantBtn = e.target.closest("[data-jump-store]");
-      if (tenantBtn) {
-        const targetStore = tenantBtn.getAttribute("data-jump-store");
-        if (targetStore) switchStore(targetStore);
+      if (e.target.closest("#jump-to-quiz-btn")) {
+        const quizEl = document.getElementById("quiz-section");
+        if (quizEl) quizEl.scrollIntoView({ behavior: "smooth", block: "start" });
         return;
       }
 

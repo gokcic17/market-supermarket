@@ -1,5 +1,5 @@
 /* ==========================================================================
-   floormap.css: スーパーマーケット真上見取り図（外周壁際棚・白い通路・中央島・レジ・テナント）
+   floormap.css: 経済理由ラベル付き固定配置フロアマップ ＋ 全35品目リスト ＋ クイズ
    ========================================================================== */
 
 .floormap-panel,
@@ -12,6 +12,11 @@
   box-shadow: var(--shadow-card);
   min-width: 0;
   max-width: 100%;
+}
+
+.floormap-panel[hidden],
+.catalog-panel[hidden] {
+  display: none;
 }
 
 .panel-top-bar {
@@ -56,7 +61,7 @@
 
 .panel-subtitle {
   margin: 0 0 10px;
-  font-size: 0.76rem;
+  font-size: 0.78rem;
   color: var(--text-sub);
 }
 
@@ -81,11 +86,11 @@
 .leg-up-strong { background: var(--up-strong-bg); color: var(--up-strong-text); }
 
 /* ==========================================================================
-   真上から見たスーパー平面図（建築外枠＋壁際売り場＋通路＋中央ゴンドラ島）
+   スーパー平面構造マップ（外周壁際ゾーン ＋ 通路 ＋ 中央ゴンドラ島 ＋ レジ横クイズ導線）
    ========================================================================== */
 .store-floorplan-outer {
   background: var(--aisle-bg);
-  border: 4px solid var(--border-dark);
+  border: 3.5px solid var(--border-dark);
   border-radius: var(--radius-md);
   padding: 8px;
   display: flex;
@@ -96,34 +101,56 @@
   overflow: hidden;
 }
 
-/* 北側（奥）の壁際コーナー帯 */
-.plan-north-wall {
+.plan-zone-box {
   background: #FFFDF8;
-  border: 2.5px solid var(--border-dark);
+  border: 2px solid var(--border-dark);
   border-radius: 8px;
-  padding: 6px;
+  padding: 7px;
+  min-width: 0;
 }
 
-.plan-zone-tag {
-  font-size: 0.68rem;
-  font-weight: 900;
-  color: var(--text-sub);
-  margin-bottom: 5px;
+.plan-zone-box.is-featured-zone {
+  background: #FFFBEB;
+  border-width: 2.5px;
+  border-color: #D97706;
+}
+
+.zone-rationale-header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
+  gap: 4px;
+  margin-bottom: 6px;
+  padding-bottom: 4px;
+  border-bottom: 1.5px dashed #D6CFC0;
+}
+
+.zone-rationale-title {
+  font-size: 0.78rem;
+  font-weight: 900;
+  color: var(--text-main);
+}
+
+.zone-rationale-reason {
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: var(--text-sub);
+  background: #F4EFE6;
+  padding: 1px 7px;
+  border-radius: var(--radius-pill);
 }
 
 .plan-north-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
   gap: 5px;
 }
 
-/* 中央フロア：左壁際棚 ＋ 白いメイン通路 ＋ 中央ゴンドラ島群 ＋ 右壁際棚 */
+/* 中央ホール：左壁ゾーン ＋ 白いメイン通路 ＋ 中央ゴンドラ島 ＋ 右壁ゾーン */
 .plan-mid-hall {
   display: grid;
-  grid-template-columns: minmax(76px, 108px) minmax(0, 1fr) minmax(76px, 108px);
+  grid-template-columns: minmax(78px, 118px) minmax(0, 1fr) minmax(78px, 118px);
   gap: 7px;
   align-items: stretch;
   min-width: 0;
@@ -131,13 +158,35 @@
 
 .plan-side-wall {
   background: #FFFDF8;
-  border: 2.5px solid var(--border-dark);
+  border: 2px solid var(--border-dark);
   border-radius: 8px;
   padding: 5px;
   display: flex;
   flex-direction: column;
   gap: 5px;
   min-width: 0;
+}
+
+.plan-side-wall.is-featured-zone {
+  background: #FFFBEB;
+  border-width: 2.5px;
+  border-color: #D97706;
+}
+
+.side-zone-caption {
+  font-size: 0.65rem;
+  font-weight: 900;
+  color: var(--text-main);
+  line-height: 1.25;
+  padding-bottom: 3px;
+  border-bottom: 1.5px dashed #D6CFC0;
+}
+
+.side-zone-sub {
+  display: block;
+  font-size: 0.58rem;
+  font-weight: 700;
+  color: var(--text-muted);
 }
 
 .plan-center-aisle {
@@ -148,22 +197,20 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 8px;
+  gap: 7px;
   min-width: 0;
 }
 
 .aisle-label-center {
   text-align: center;
-  font-size: 0.66rem;
+  font-size: 0.65rem;
   font-weight: 800;
   color: #6B7280;
-  letter-spacing: 0.06em;
   background: #F9FAFB;
   border-radius: 4px;
   padding: 2px 4px;
 }
 
-/* 中央の島（ゴンドラ陳列島：縦長・横長ブロックを2列で配置） */
 .plan-gondola-islands {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -181,6 +228,11 @@
   min-width: 0;
 }
 
+.gondola-island.is-featured-zone {
+  background: #FFFBEB;
+  border-color: #D97706;
+}
+
 .gondola-island-title {
   font-size: 0.66rem;
   font-weight: 900;
@@ -189,17 +241,22 @@
   padding: 2px 6px;
   border-radius: 4px;
   text-align: center;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
-/* 各棚セル（見取り図上のタップ可能ブロック） */
+.gondola-island-reason {
+  font-size: 0.58rem;
+  font-weight: 700;
+  color: var(--text-sub);
+  text-align: center;
+  line-height: 1.25;
+}
+
+/* 各棚セル（固定位置・注目吹き出し付き） */
 .map-cell {
   border: 1.8px solid var(--flat-border);
   background: var(--flat-bg);
   border-radius: 6px;
-  padding: 5px 5px;
+  padding: 5px;
   text-align: left;
   display: flex;
   flex-direction: column;
@@ -230,7 +287,7 @@
   font-size: 0.58rem;
   font-weight: 900;
   color: var(--text-sub);
-  background: rgba(255, 255, 255, 0.75);
+  background: rgba(255, 255, 255, 0.8);
   padding: 0 3px;
   border-radius: 3px;
 }
@@ -265,86 +322,57 @@
 .cell-pct.is-down { color: var(--down-strong-text); }
 .cell-pct.is-flat { color: var(--text-sub); }
 
-/* 南側（入り口・レジ並び・別館テナント区画） */
-.plan-south-zone {
-  background: #FFFDF8;
-  border: 2.5px solid var(--border-dark);
+/* レジ横クイズ誘導バー（旧ダミー枠を実用リンクに置換） */
+.plan-register-cta {
+  width: 100%;
+  background: linear-gradient(135deg, #EEF2FF 0%, #FFFBEB 100%);
+  border: 2px solid var(--border-dark);
   border-radius: 8px;
-  padding: 7px;
+  padding: 8px 12px;
   display: flex;
-  flex-direction: column;
-  gap: 7px;
-}
-
-.plan-checkout-row {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
-  gap: 6px;
   align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  box-shadow: 1.5px 2px 0 var(--border-dark);
+  text-align: left;
 }
 
-.register-stall {
-  background: #F3F4F6;
-  border: 1.8px solid var(--border-dark);
-  border-radius: 6px;
-  padding: 5px 4px;
-  text-align: center;
-  font-size: 0.68rem;
+.plan-register-cta:hover {
+  background: var(--pop-yellow);
+}
+
+.reg-cta-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.reg-cta-title {
+  font-size: 0.8rem;
   font-weight: 900;
+  color: var(--text-main);
+}
+
+.reg-cta-sub {
+  font-size: 0.68rem;
+  font-weight: 700;
   color: var(--text-sub);
 }
 
-.entrance-door {
-  background: var(--pop-yellow);
-  border: 2px solid var(--border-dark);
-  border-radius: 6px;
-  padding: 5px 10px;
-  text-align: center;
-  font-size: 0.72rem;
+.reg-cta-arrow {
+  font-size: 0.76rem;
   font-weight: 900;
-  box-shadow: 1.5px 2px 0 var(--border-dark);
-  white-space: nowrap;
-}
-
-.plan-tenant-wing {
-  background: #EFF6FF;
-  border: 2px solid #2563EB;
-  border-radius: 8px;
-  padding: 6px 8px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-}
-
-.tenant-wing-label {
-  font-size: 0.7rem;
-  font-weight: 900;
-  color: #1E40AF;
-}
-
-.tenant-wing-btns {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-
-.tenant-wing-btn {
-  border: 1.5px solid var(--border-dark);
   background: #FFFFFF;
+  border: 1.5px solid var(--border-dark);
+  padding: 3px 10px;
   border-radius: var(--radius-pill);
-  padding: 3px 9px;
-  font-size: 0.7rem;
-  font-weight: 800;
-}
-
-.tenant-wing-btn:hover {
-  background: var(--pop-yellow);
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 /* ==========================================================================
-   全35品目インデックスリスト（スマホでも横はみ出しゼロ設計）
+   全35品目インデックスリスト
    ========================================================================== */
 .catalog-scope-tabs {
   display: inline-flex;
@@ -357,9 +385,9 @@
 .scope-btn {
   border: none;
   background: transparent;
-  padding: 3px 8px;
+  padding: 3px 9px;
   border-radius: var(--radius-pill);
-  font-size: 0.7rem;
+  font-size: 0.72rem;
   font-weight: 800;
   color: var(--text-sub);
 }
@@ -378,26 +406,26 @@
 
 .catalog-search-input {
   width: 100%;
-  padding: 6px 10px;
+  padding: 7px 11px;
   border-radius: var(--radius-pill);
   border: 1.5px solid var(--border-light);
   background: #FAF8F3;
-  font-size: 0.8rem;
+  font-size: 0.82rem;
   outline: none;
 }
 
 .catalog-filter-pills {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: 5px;
 }
 
 .mini-filter {
   border: 1.5px solid var(--border-light);
   background: #FFFFFF;
   border-radius: var(--radius-pill);
-  padding: 3px 9px;
-  font-size: 0.72rem;
+  padding: 3px 10px;
+  font-size: 0.74rem;
   font-weight: 800;
   color: var(--text-sub);
 }
@@ -409,7 +437,7 @@
 }
 
 .catalog-scroll-box {
-  max-height: 450px;
+  max-height: 520px;
   overflow-y: auto;
   overflow-x: hidden;
   border: 1.5px solid var(--border-light);
@@ -423,7 +451,7 @@
   border: none;
   border-bottom: 1px solid #EFECE4;
   background: transparent;
-  padding: 7px 8px;
+  padding: 8px 10px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -451,7 +479,7 @@
 .cat-floor-tag {
   font-size: 0.64rem;
   font-weight: 900;
-  padding: 1px 4px;
+  padding: 1px 5px;
   border-radius: 4px;
   border: 1px solid var(--border-dark);
   flex-shrink: 0;
@@ -466,7 +494,7 @@
 }
 
 .cat-item-name {
-  font-size: 0.8rem;
+  font-size: 0.84rem;
   font-weight: 800;
   color: var(--text-main);
   overflow: hidden;
@@ -475,7 +503,7 @@
 }
 
 .cat-item-sub {
-  font-size: 0.64rem;
+  font-size: 0.66rem;
   color: var(--text-muted);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -491,7 +519,7 @@
 }
 
 .cat-price {
-  font-size: 0.72rem;
+  font-size: 0.74rem;
   font-weight: 800;
   color: var(--text-sub);
   font-variant-numeric: tabular-nums;
@@ -499,9 +527,9 @@
 }
 
 .cat-pct-badge {
-  font-size: 0.72rem;
+  font-size: 0.74rem;
   font-weight: 900;
-  padding: 1px 6px;
+  padding: 1px 7px;
   border-radius: var(--radius-pill);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -658,6 +686,13 @@
 }
 
 .quiz-feedback-box.is-incorrect { background: #FFF1F2; border-color: #E11D48; }
+
+.quiz-verdict-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .quiz-verdict { font-size: 0.86rem; font-weight: 900; }
 .quiz-verdict.is-ok { color: #15803D; }
 .quiz-verdict.is-ng { color: #BE123C; }
@@ -690,10 +725,9 @@
   margin-left: auto;
 }
 
-/* スマホ縦画面で横幅を1pxもはみ出させないレスポンシブ調整 */
 @media (max-width: 640px) {
   .plan-mid-hall {
-    grid-template-columns: minmax(64px, 84px) minmax(0, 1fr) minmax(64px, 84px);
+    grid-template-columns: minmax(66px, 86px) minmax(0, 1fr) minmax(66px, 86px);
     gap: 4px;
   }
   .plan-side-wall,
@@ -704,9 +738,6 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 5px;
   }
-  .plan-checkout-row {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
   .quiz-body-grid {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -715,8 +746,5 @@
   }
   .cell-pct {
     font-size: 0.64rem;
-  }
-  .catalog-scroll-box {
-    max-height: 350px;
   }
 }
