@@ -1,29 +1,45 @@
 /**
  * detail_modal.js
- * 商品詳細図鑑モーダル（SVGグラフ・一般的上昇/下落要因・利害関係・歴史・Wikipedia・波及マップ）
+ * 商品詳細図鑑モーダル（前後品目スワイプ切替・オンデマンド365日グラフ・68px市況ちゃん・検証フラグ表示）
  */
 
 window.DetailModal = (function () {
   "use strict";
 
-  const ZONE_NAMES = {
-    base_energy: "為替・エネルギー基幹棚",
-    metal_materials: "金属・建材・実物資産棚",
-    food_agro: "穀物・食料原料棚",
-    jp_macro_finance: "日本株・金利・商社島",
-    jp_infra_material: "国内鉄鋼・建設・物流棚",
-    jp_life_tech: "国内電力・食品・半導体棚"
+  const HALL_NAMES = {
+    hall_commodities: "資源・コモディティ館",
+    hall_global_macro: "世界通貨・金利・指数館",
+    hall_materials: "建設・素材・インフラ館",
+    hall_logistics_energy: "運輸・物流・電力供給館",
+    hall_finance_re: "金融・不動産・商社館",
+    hall_tech_auto: "ハイテク・自動車・機械館",
+    hall_food_life: "食料・消費・生活・医療館",
+    hall_prime_complement: "プライム主力・補完館"
   };
 
   let allItemsMap = {};
+  let dynamicProxiesMap = {};
+  let historyCache = {};
+  let orderedItemIds = [];
   let currentItem = null;
   let navHistory = [];
   let modalState = { period: "1y", currency: "jpy", showMA: true };
 
-  function setItemsCatalog(items) {
+  function setCatalogData(items, dynamicProxies) {
     allItemsMap = {};
+    orderedItemIds = [];
+    dynamicProxiesMap = dynamicProxies || {};
     if (Array.isArray(items)) {
-      items.forEach(function (it) { allItemsMap[it.id] = it; });
+      items.forEach(function (it) {
+        allItemsMap[it.id] = it;
+        orderedItemIds.push(it.id);
+      });
+    }
+  }
+
+  function setActiveSequence(ids) {
+    if (Array.isArray(ids) && ids.length > 0) {
+      orderedItemIds = ids.slice();
     }
   }
 
@@ -34,11 +50,10 @@ window.DetailModal = (function () {
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;");
 
-    // 重要キーワードや専門用語を視覚装飾（シンタックスハイライト風）
     escaped = escaped.replace(/(『[^』]+』|「[^」]+」)/g, '<span class="kw-term">$1</span>');
     escaped = escaped.replace(/(円安|利上げ|減産|高騰|上昇|インフレ|逼迫|干ばつ|霜害|ストライキ)/g, '<span class="kw-up">$1</span>');
     escaped = escaped.replace(/(円高|利下げ|増産|下落|デフレ|豊作|過剰|鈍化)/g, '<span class="kw-down">$1</span>');
-    escaped = escaped.replace(/(OPECプラス|FRB|ECB|日銀|LNG|WTI|TOPIX|J-REIT|NYMEX|CBOT|EV|AI)/g, '<code class="kw-code">$1</code>');
+    escaped = escaped.replace(/ (OPECプラス|FRB|ECB|日銀|LNG|WTI|TOPIX|J-REIT|NYMEX|CBOT|EV|AI|SOX|VIX) /g, ' <code class="kw-code">$1</code> ');
     return escaped;
   }
 
@@ -54,10 +69,40 @@ window.DetailModal = (function () {
     return "is-flat";
   }
 
-  function renderChart() {
+  async function loadItemHistory(itemId) {
+    if (historyCache[itemId]) return historyCache[itemId];
+
+    try {
+      const resp = await fetch("data/history/" + itemId + ".json", { cache: "no-store" });
+      if (resp.ok) {
+        const obj = await resp.json();
+        if (obj && Array.isArray(obj.history)) {
+          historyCache[itemId] = obj.history;
+          return obj.history;
+        }
+      }
+    } catch (e) {}
+
+    if (window.MARKET_HISTORY_BUNDLE && window.MARKET_HISTORY_BUNDLE[itemId]) {
+      const h = window.MARKET_HISTORY_BUNDLE[itemId].history || [];
+      historyCache[itemId] = h;
+      return h;
+    }
+    return [];
+  }
+
+  async function renderChartForCurrent() {
     if (!currentItem) return;
+    const targetId = currentItem.id;
     const container = document.getElementById("svg-chart-container");
-    window.SvgChart.render(container, currentItem.history, {
+    if (container) {
+      container.innerHTML = '<div style="padding:36px;text-align:center;color:#6B7280;font-size:0.82rem;">📈 365日履歴データを読み込み中...</div>';
+    }
+
+    const hist = await loadItemHistory(targetId);
+    if (!currentItem || currentItem.id !== targetId) return;
+
+    window.SvgChart.render(container, hist, {
       period: modalState.period,
       currency: modalState.currency,
       unitLabel: currentItem.unit_label,
@@ -85,6 +130,17 @@ window.DetailModal = (function () {
     }
   }
 
+  function stepAdjacentItem(delta) {
+    if (!currentItem || orderedItemIds.length === 0) return;
+    const idx = orderedItemIds.indexOf(currentItem.id);
+    const baseIdx = idx === -1 ? 0 : idx;
+    const nextIdx = (baseIdx + delta + orderedItemIds.length) % orderedItemIds.length;
+    const nextId = orderedItemIds[nextIdx];
+    if (nextId) {
+      open(nextId, modalState.currency, false);
+    }
+  }
+
   function renderModalContent(item) {
     currentItem = item;
 
@@ -92,7 +148,7 @@ window.DetailModal = (function () {
     if (navHistory.length > 0) {
       const prevItem = allItemsMap[navHistory[navHistory.length - 1]];
       backBtn.hidden = false;
-      backBtn.textContent = "← " + (prevItem ? prevItem.short_name : "前の商品") + "に戻る";
+      backBtn.textContent = "↩ " + (prevItem ? prevItem.short_name : "波及元") + "に戻る";
     } else {
       backBtn.hidden = true;
     }
@@ -100,7 +156,7 @@ window.DetailModal = (function () {
     const breadcrumbs = document.getElementById("modal-breadcrumbs");
     breadcrumbs.innerHTML =
       '<span class="crumb-tag">' + item.floor + "フロア</span>" +
-      '<span class="crumb-tag">' + (ZONE_NAMES[item.zone] || item.category) + "</span>" +
+      '<span class="crumb-tag">' + (HALL_NAMES[item.hall] || item.hall) + "</span>" +
       '<span class="crumb-tag">' + item.category + "</span>";
 
     document.getElementById("modal-ticker").textContent = "CODE: " + item.ticker;
@@ -114,15 +170,36 @@ window.DetailModal = (function () {
 
     document.getElementById("modal-item-name").textContent = item.name;
 
-    // 市況ちゃんの表情連動メモ
+    // 大きめ市況ちゃん（68px）＋ 店員メモ ＋ 乖離検証メモ
     const c1d = item.change_pct ? (item.change_pct["1d"] || 0) : 0;
     const mascotMood = c1d >= 1.5 ? "shock" : c1d <= -1.5 ? "sad" : "happy";
     const mascotSlot = document.getElementById("modal-mascot-svg");
     if (mascotSlot && window.ShikyoMascot) {
-      mascotSlot.innerHTML = window.ShikyoMascot.getSvg(mascotMood, 42);
+      mascotSlot.innerHTML = window.ShikyoMascot.getSvg(mascotMood, 68);
     }
     document.getElementById("modal-pop-comment").textContent =
       "市況ちゃんメモ：" + (item.badge ? item.badge.pop_comment : "");
+
+    const checkNotesEl = document.getElementById("modal-check-notes");
+    const notes = item.checks && Array.isArray(item.checks.notes) ? item.checks.notes : [];
+    if (checkNotesEl) {
+      checkNotesEl.innerHTML = notes.map(function (n) {
+        return '<span class="check-note-pill">⚠️ ' + n + "</span>";
+      }).join("");
+    }
+
+    // ダイナミック代表選出の補足表示
+    const proxyBox = document.getElementById("modal-proxy-info-box");
+    if (proxyBox) {
+      const pg = item.proxy_group;
+      const pInfo = pg ? dynamicProxiesMap[pg] : null;
+      if (pInfo && pInfo.selected_id === item.id) {
+        proxyBox.hidden = false;
+        proxyBox.innerHTML = "🏅 <strong>本日のセクター注目代表に自動選出中：</strong> " + pInfo.reason;
+      } else {
+        proxyBox.hidden = true;
+      }
+    }
 
     const seal = document.getElementById("modal-badge-seal");
     const badgeType = item.badge ? item.badge.type : "normal";
@@ -162,11 +239,9 @@ window.DetailModal = (function () {
     const posPct = Math.max(4, Math.min(96, (stats1y.range_pos || 0.5) * 100));
     document.getElementById("modal-range-pin").style.left = posPct.toFixed(1) + "%";
 
-    // 基本解説（キーワード装飾付き）
     document.getElementById("modal-summary-text").innerHTML = highlightKeywords(item.summary || "");
     document.getElementById("modal-why-text").innerHTML = highlightKeywords(item.why_important || "");
 
-    // 一般的な上昇要因・下落要因
     const upList = document.getElementById("modal-up-factors-list");
     const downList = document.getElementById("modal-down-factors-list");
     const upFactors = Array.isArray(item.up_factors) ? item.up_factors : [];
@@ -187,19 +262,16 @@ window.DetailModal = (function () {
       downBox.classList.toggle("is-active-direction", c1d < -0.2);
     }
 
-    // 利害関係（誰が喜び誰が困るか）
     const wl = item.winners_losers || {};
     document.getElementById("modal-up-happy").innerHTML = highlightKeywords(wl.up_happy || "生産者・資源保有企業など");
     document.getElementById("modal-up-sad").innerHTML = highlightKeywords(wl.up_sad || "原料調達企業・一般消費者など");
     document.getElementById("modal-down-happy").innerHTML = highlightKeywords(wl.down_happy || "調達コストが下がる企業・消費者など");
     document.getElementById("modal-down-sad").innerHTML = highlightKeywords(wl.down_sad || "生産者・在庫保有企業など");
 
-    // 歴史ストーリー
     document.getElementById("modal-history-text").innerHTML = highlightKeywords(
       item.history_story || "世界の産業発展とともに取引規模が拡大してきた重要指標です。"
     );
 
-    // 波及マップ
     const rippleContainer = document.getElementById("modal-ripple-list");
     const linkedItems = (Array.isArray(item.ripple_to) ? item.ripple_to : [])
       .map(function (id) { return allItemsMap[id]; })
@@ -218,7 +290,7 @@ window.DetailModal = (function () {
           );
         }).join("");
 
-    renderChart();
+    renderChartForCurrent();
   }
 
   function open(itemId, defaultCurrency, isSubNavigation) {
@@ -236,7 +308,7 @@ window.DetailModal = (function () {
     const modal = document.getElementById("detail-modal");
     modal.hidden = false;
     document.body.style.overflow = "hidden";
-    const scrollArea = modal.querySelector(".modal-scroll-area");
+    const scrollArea = document.getElementById("modal-scroll-area");
     if (scrollArea) scrollArea.scrollTop = 0;
   }
 
@@ -248,10 +320,47 @@ window.DetailModal = (function () {
     navHistory = [];
   }
 
+  function bindModalSwipeGesture() {
+    const surface = document.getElementById("modal-swipe-surface");
+    if (!surface) return;
+
+    let startX = 0;
+    let startY = 0;
+    let ignoreSwipe = false;
+
+    surface.addEventListener("touchstart", function (e) {
+      if (!e.touches || e.touches.length !== 1) return;
+      // SVGグラフ操作中のタッチはスワイプ遷移から除外
+      if (e.target.closest(".svg-chart-container")) {
+        ignoreSwipe = true;
+        return;
+      }
+      ignoreSwipe = false;
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+    }, { passive: true });
+
+    surface.addEventListener("touchend", function (e) {
+      if (ignoreSwipe || !e.changedTouches || e.changedTouches.length !== 1) return;
+      const dx = e.changedTouches[0].clientX - startX;
+      const dy = e.changedTouches[0].clientY - startY;
+      // 横移動量が縦移動量より大きく、かつ54px以上のときのみ前後品目へ移動
+      if (Math.abs(dx) > 54 && Math.abs(dx) > Math.abs(dy) * 1.35) {
+        if (dx < 0) {
+          stepAdjacentItem(1);  // 左スワイプで次の品目
+        } else {
+          stepAdjacentItem(-1); // 右スワイプで前の品目
+        }
+      }
+    }, { passive: true });
+  }
+
   function initEvents() {
     const modal = document.getElementById("detail-modal");
     const closeBtn = document.getElementById("modal-close-btn");
     const backBtn = document.getElementById("modal-back-btn");
+    const prevBtn = document.getElementById("modal-prev-item-btn");
+    const nextBtn = document.getElementById("modal-next-item-btn");
 
     if (closeBtn) closeBtn.addEventListener("click", close);
     if (modal) {
@@ -260,13 +369,16 @@ window.DetailModal = (function () {
       });
     }
 
+    if (prevBtn) prevBtn.addEventListener("click", function () { stepAdjacentItem(-1); });
+    if (nextBtn) nextBtn.addEventListener("click", function () { stepAdjacentItem(1); });
+
     if (backBtn) {
       backBtn.addEventListener("click", function () {
         if (navHistory.length === 0) return;
         const prevItem = allItemsMap[navHistory.pop()];
         if (prevItem) {
           renderModalContent(prevItem);
-          const scrollArea = modal.querySelector(".modal-scroll-area");
+          const scrollArea = document.getElementById("modal-scroll-area");
           if (scrollArea) scrollArea.scrollTop = 0;
         }
       });
@@ -275,7 +387,7 @@ window.DetailModal = (function () {
     document.querySelectorAll(".chart-tab-btn").forEach(function (btn) {
       btn.addEventListener("click", function () {
         modalState.period = btn.getAttribute("data-chart-period") || "1y";
-        renderChart();
+        renderChartForCurrent();
       });
     });
 
@@ -283,7 +395,7 @@ window.DetailModal = (function () {
     if (maToggle) {
       maToggle.addEventListener("click", function () {
         modalState.showMA = !modalState.showMA;
-        renderChart();
+        renderChartForCurrent();
       });
     }
 
@@ -291,7 +403,7 @@ window.DetailModal = (function () {
     if (curToggle) {
       curToggle.addEventListener("click", function () {
         modalState.currency = modalState.currency === "jpy" ? "raw" : "jpy";
-        renderChart();
+        renderChartForCurrent();
       });
     }
 
@@ -306,9 +418,20 @@ window.DetailModal = (function () {
     }
 
     document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && modal && !modal.hidden) close();
+      if (!modal || modal.hidden) return;
+      if (e.key === "Escape") close();
+      else if (e.key === "ArrowLeft") stepAdjacentItem(-1);
+      else if (e.key === "ArrowRight") stepAdjacentItem(1);
     });
+
+    bindModalSwipeGesture();
   }
 
-  return { setItemsCatalog: setItemsCatalog, open: open, close: close, initEvents: initEvents };
+  return {
+    setCatalogData: setCatalogData,
+    setActiveSequence: setActiveSequence,
+    open: open,
+    close: close,
+    initEvents: initEvents
+  };
 })();

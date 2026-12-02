@@ -1,5 +1,5 @@
 /* ==========================================================================
-   floormap.css: 経済理由ラベル付き固定配置フロアマップ ＋ 全35品目リスト ＋ クイズ
+   floormap.css: 店舗別レイアウト変化フロアマップ ＋ 動的代表バー ＋ 全500品目リスト ＋ 大きめ市況ちゃんクイズ
    ========================================================================== */
 
 .floormap-panel,
@@ -28,6 +28,15 @@
   margin-bottom: 6px;
 }
 
+.panel-sub-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
 .panel-title-group {
   display: flex;
   align-items: center;
@@ -48,10 +57,7 @@
   flex-shrink: 0;
 }
 
-.quiz-badge {
-  background: #E0E7FF;
-  color: #3730A3;
-}
+.quiz-badge { background: #E0E7FF; color: #3730A3; }
 
 .panel-title {
   margin: 0;
@@ -60,9 +66,38 @@
 }
 
 .panel-subtitle {
-  margin: 0 0 10px;
+  margin: 0;
   font-size: 0.78rem;
   color: var(--text-sub);
+  flex: 1 1 240px;
+}
+
+.hall-swipe-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.hall-step-btn {
+  background: #FAF8F3;
+  border: 1.5px solid var(--border-dark);
+  border-radius: var(--radius-pill);
+  padding: 3px 9px;
+  font-size: 0.72rem;
+  font-weight: 900;
+  color: var(--text-main);
+}
+
+.hall-step-btn:hover { background: var(--pop-yellow); }
+
+.swipe-hint-pill {
+  font-size: 0.66rem;
+  font-weight: 800;
+  color: var(--text-sub);
+  background: #F4EFE6;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
 }
 
 .heatmap-legend {
@@ -85,8 +120,80 @@
 .leg-up { background: var(--up-mild-bg); color: var(--up-mild-text); }
 .leg-up-strong { background: var(--up-strong-bg); color: var(--up-strong-text); }
 
+/* ダイナミック代表銘柄（状況連動自動選出）バナー */
+.proxy-spotlight-strip {
+  background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%);
+  border: 2px solid #D97706;
+  border-radius: var(--radius-md);
+  padding: 8px 10px;
+  margin-bottom: 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.proxy-strip-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: 0.76rem;
+  font-weight: 900;
+  color: #92400E;
+}
+
+.proxy-cards-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 6px;
+}
+
+.proxy-auto-card {
+  background: #FFFFFF;
+  border: 1.8px solid var(--border-dark);
+  border-radius: 8px;
+  padding: 6px 9px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.proxy-auto-card:hover { background: #FFF7D6; }
+
+.proxy-auto-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.proxy-auto-badge {
+  font-size: 0.62rem;
+  font-weight: 900;
+  background: #FDE68A;
+  color: #78350F;
+  padding: 1px 6px;
+  border-radius: 99px;
+  border: 1px solid #B45309;
+}
+
+.proxy-auto-name {
+  font-size: 0.8rem;
+  font-weight: 900;
+  color: var(--text-main);
+}
+
+.proxy-auto-reason {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--text-sub);
+  line-height: 1.3;
+}
+
 /* ==========================================================================
-   スーパー平面構造マップ（外周壁際ゾーン ＋ 通路 ＋ 中央ゴンドラ島 ＋ レジ横クイズ導線）
+   店舗別・専門館別フロアマップ構造（レイアウト自体が館ごとに変化）
    ========================================================================== */
 .store-floorplan-outer {
   background: var(--aisle-bg);
@@ -99,6 +206,7 @@
   min-width: 0;
   max-width: 100%;
   overflow: hidden;
+  transition: opacity 0.15s ease;
 }
 
 .plan-zone-box {
@@ -109,7 +217,7 @@
   min-width: 0;
 }
 
-.plan-zone-box.is-featured-zone {
+.plan-zone-box.is-hero-zone {
   background: #FFFBEB;
   border-width: 2.5px;
   border-color: #D97706;
@@ -147,7 +255,7 @@
   gap: 5px;
 }
 
-/* 中央ホール：左壁ゾーン ＋ 白いメイン通路 ＋ 中央ゴンドラ島 ＋ 右壁ゾーン */
+/* 本館レイアウト：左右壁棚 ＋ 中央通路＆ゴンドラ島 */
 .plan-mid-hall {
   display: grid;
   grid-template-columns: minmax(78px, 118px) minmax(0, 1fr) minmax(78px, 118px);
@@ -165,12 +273,6 @@
   flex-direction: column;
   gap: 5px;
   min-width: 0;
-}
-
-.plan-side-wall.is-featured-zone {
-  background: #FFFBEB;
-  border-width: 2.5px;
-  border-color: #D97706;
 }
 
 .side-zone-caption {
@@ -228,11 +330,6 @@
   min-width: 0;
 }
 
-.gondola-island.is-featured-zone {
-  background: #FFFBEB;
-  border-color: #D97706;
-}
-
 .gondola-island-title {
   font-size: 0.66rem;
   font-weight: 900;
@@ -251,7 +348,71 @@
   line-height: 1.25;
 }
 
-/* 各棚セル（固定位置・注目吹き出し付き） */
+/* 専門館用マルチゴンドラレイアウト（各専門館で棚構成がダイナミックに変わる） */
+.specialty-shelves-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 8px;
+  min-width: 0;
+}
+
+.specialty-shelf-box {
+  background: #FFFFFF;
+  border: 2px solid var(--border-dark);
+  border-radius: 8px;
+  padding: 7px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.specialty-shelf-items {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
+  gap: 5px;
+}
+
+/* 他部門（全500品目アクセス）折りたたみバー */
+.other-halls-details {
+  background: #FFFDF8;
+  border: 2px dashed var(--border-dark);
+  border-radius: 8px;
+  padding: 6px 10px;
+}
+
+.other-halls-details summary {
+  cursor: pointer;
+  font-size: 0.78rem;
+  font-weight: 900;
+  color: var(--text-main);
+  list-style: none;
+}
+
+.other-halls-details summary::-webkit-details-marker {
+  display: none;
+}
+
+.other-halls-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.other-hall-jump-btn {
+  background: #F4EFE6;
+  border: 1.5px solid var(--border-dark);
+  border-radius: var(--radius-pill);
+  padding: 4px 10px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+.other-hall-jump-btn:hover { background: var(--pop-yellow); }
+
+/* 各棚セル */
 .map-cell {
   border: 1.8px solid var(--flat-border);
   background: var(--flat-bg);
@@ -293,7 +454,7 @@
 }
 
 .cell-seal {
-  font-size: 0.58rem;
+  font-size: 0.56rem;
   font-weight: 900;
   background: var(--pop-yellow);
   border: 1px solid var(--border-dark);
@@ -322,7 +483,7 @@
 .cell-pct.is-down { color: var(--down-strong-text); }
 .cell-pct.is-flat { color: var(--text-sub); }
 
-/* レジ横クイズ誘導バー（旧ダミー枠を実用リンクに置換） */
+/* レジ横クイズ誘導バー（マップ内はコンパクトアイコン維持） */
 .plan-register-cta {
   width: 100%;
   background: linear-gradient(135deg, #EEF2FF 0%, #FFFBEB 100%);
@@ -337,9 +498,7 @@
   text-align: left;
 }
 
-.plan-register-cta:hover {
-  background: var(--pop-yellow);
-}
+.plan-register-cta:hover { background: var(--pop-yellow); }
 
 .reg-cta-left {
   display: flex;
@@ -348,17 +507,8 @@
   min-width: 0;
 }
 
-.reg-cta-title {
-  font-size: 0.8rem;
-  font-weight: 900;
-  color: var(--text-main);
-}
-
-.reg-cta-sub {
-  font-size: 0.68rem;
-  font-weight: 700;
-  color: var(--text-sub);
-}
+.reg-cta-title { font-size: 0.8rem; font-weight: 900; color: var(--text-main); }
+.reg-cta-sub { font-size: 0.68rem; font-weight: 700; color: var(--text-sub); }
 
 .reg-cta-arrow {
   font-size: 0.76rem;
@@ -372,10 +522,11 @@
 }
 
 /* ==========================================================================
-   全35品目インデックスリスト
+   全500品目インデックスリスト
    ========================================================================== */
 .catalog-scope-tabs {
   display: inline-flex;
+  flex-wrap: wrap;
   background: #F4EFE6;
   padding: 2px;
   border-radius: var(--radius-pill);
@@ -392,10 +543,7 @@
   color: var(--text-sub);
 }
 
-.scope-btn.active {
-  background: var(--border-dark);
-  color: #FFFFFF;
-}
+.scope-btn.active { background: var(--border-dark); color: #FFFFFF; }
 
 .catalog-tools {
   display: flex;
@@ -437,7 +585,7 @@
 }
 
 .catalog-scroll-box {
-  max-height: 520px;
+  max-height: 540px;
   overflow-y: auto;
   overflow-x: hidden;
   border: 1.5px solid var(--border-light);
@@ -460,13 +608,8 @@
   min-width: 0;
 }
 
-.catalog-row:last-child {
-  border-bottom: none;
-}
-
-.catalog-row:hover {
-  background: #FFF7D6;
-}
+.catalog-row:last-child { border-bottom: none; }
+.catalog-row:hover { background: #FFF7D6; }
 
 .cat-row-left {
   display: flex;
@@ -488,10 +631,7 @@
 .cat-floor-tag.f1 { background: #DBEAFE; color: #1E40AF; }
 .cat-floor-tag.f2 { background: #FCE7F3; color: #9D174D; }
 
-.cat-name-wrap {
-  min-width: 0;
-  flex: 1 1 auto;
-}
+.cat-name-wrap { min-width: 0; flex: 1 1 auto; }
 
 .cat-item-name {
   font-size: 0.84rem;
@@ -508,6 +648,16 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.cat-hall-pill {
+  display: inline-block;
+  background: #F3EFE4;
+  color: #475569;
+  font-weight: 800;
+  padding: 0 5px;
+  border-radius: 4px;
+  margin-right: 4px;
 }
 
 .cat-row-right {
@@ -540,7 +690,7 @@
 .cat-pct-badge.is-flat { background: #F3F4F6; color: var(--text-sub); }
 
 /* ==========================================================================
-   レジ横ミニクイズ
+   レジ横ミニクイズ（市況ちゃん大きめ表示：88px〜92px）
    ========================================================================== */
 .quiz-score-bar {
   display: flex;
@@ -584,7 +734,7 @@
 
 .quiz-body-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
   gap: 10px;
   align-items: start;
 }
@@ -616,19 +766,8 @@
 
 .quiz-type-badge.type-live { background: #FFEDD5; color: #9A3412; }
 .quiz-type-badge.type-knowledge { background: #DBEAFE; color: #1E40AF; }
-
-.quiz-category-label {
-  font-size: 0.7rem;
-  font-weight: 800;
-  color: var(--text-sub);
-}
-
-.quiz-question-text {
-  margin: 0 0 8px;
-  font-size: 0.88rem;
-  font-weight: 900;
-  line-height: 1.45;
-}
+.quiz-category-label { font-size: 0.7rem; font-weight: 800; color: var(--text-sub); }
+.quiz-question-text { margin: 0 0 8px; font-size: 0.88rem; font-weight: 900; line-height: 1.45; }
 
 .quiz-choices-list {
   display: flex;
@@ -674,14 +813,29 @@
 .quiz-choice-btn.is-correct { background: #DCFCE7; border-color: #16A34A; color: #14532D; }
 .quiz-choice-btn.is-wrong { background: #FFE4E6; border-color: #E11D48; color: #881337; }
 
+.quiz-mascot-stage {
+  background: #FFFDF7;
+  border: 2px dashed #CBD5E1;
+  border-radius: 12px;
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.quiz-mascot-big {
+  flex-shrink: 0;
+  filter: drop-shadow(2px 3px 0 rgba(45, 42, 50, 0.25));
+}
+
 .quiz-feedback-box {
   background: #F0F9FF;
   border: 2px solid #0284C7;
   border-radius: var(--radius-md);
-  padding: 10px;
+  padding: 12px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
   min-width: 0;
 }
 
@@ -690,13 +844,13 @@
 .quiz-verdict-row {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
 }
 
-.quiz-verdict { font-size: 0.86rem; font-weight: 900; }
+.quiz-verdict { font-size: 0.9rem; font-weight: 900; }
 .quiz-verdict.is-ok { color: #15803D; }
 .quiz-verdict.is-ng { color: #BE123C; }
-.quiz-explanation { margin: 0; font-size: 0.8rem; line-height: 1.5; }
+.quiz-explanation { margin: 0; font-size: 0.82rem; line-height: 1.55; }
 
 .quiz-action-row {
   display: flex;
@@ -719,8 +873,8 @@
   background: var(--pop-yellow);
   border: 2px solid var(--border-dark);
   border-radius: var(--radius-pill);
-  padding: 4px 12px;
-  font-size: 0.76rem;
+  padding: 5px 14px;
+  font-size: 0.78rem;
   font-weight: 900;
   margin-left: auto;
 }
@@ -731,20 +885,9 @@
     gap: 4px;
   }
   .plan-side-wall,
-  .plan-center-aisle {
-    padding: 4px;
-  }
-  .plan-gondola-islands {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 5px;
-  }
-  .quiz-body-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .cell-name {
-    font-size: 0.68rem;
-  }
-  .cell-pct {
-    font-size: 0.64rem;
-  }
+  .plan-center-aisle { padding: 4px; }
+  .plan-gondola-islands { grid-template-columns: minmax(0, 1fr); gap: 5px; }
+  .quiz-body-grid { grid-template-columns: minmax(0, 1fr); }
+  .cell-name { font-size: 0.68rem; }
+  .cell-pct { font-size: 0.64rem; }
 }

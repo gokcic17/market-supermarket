@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
-  <title>マーケットスーパー市況館｜店内フロアマップ＆35品目経済図鑑</title>
+  <title>マーケットスーパー市況館｜全500品目・9専門館フロアマップ＆経済図鑑</title>
   <link rel="stylesheet" href="styles/base.css">
   <link rel="stylesheet" href="styles/floormap.css">
   <link rel="stylesheet" href="styles/modal.css">
@@ -26,17 +26,17 @@
           </svg>
         </div>
         <div class="brand-text">
-          <div class="brand-tagline">365日自動更新・空間記憶マップ＆経済百科</div>
+          <div class="brand-tagline">全500品目・9集合構造マップ＆経済百科</div>
           <h1 class="brand-title">マーケットスーパー市況館</h1>
         </div>
       </div>
 
-      <!-- 市況ちゃん案内吹き出し -->
+      <!-- 市況ちゃん案内吹き出し（ヘッダーはコンパクトサイズ維持） -->
       <div class="mascot-header-card" id="header-mascot-box">
         <div class="mascot-avatar-wrap" id="header-mascot-svg"></div>
         <div class="mascot-speech">
           <div class="mascot-name-tag">🐧 案内店員 市況ちゃん</div>
-          <p class="mascot-speech-text" id="header-mascot-text">いらっしゃいませ！今日の売り場チェック中ペン♪</p>
+          <p class="mascot-speech-text" id="header-mascot-text">いらっしゃいませ！全500品目の売り場をチェック中ペン♪</p>
         </div>
       </div>
 
@@ -51,6 +51,10 @@
             <strong class="metric-value" id="meta-usdjpy">--.-- 円/ドル</strong>
           </div>
           <div class="metric-chip">
+            <span class="metric-label">検証</span>
+            <strong class="metric-value" id="meta-health-text">--</strong>
+          </div>
+          <div class="metric-chip">
             <span class="metric-label">更新</span>
             <strong class="metric-value" id="meta-updated-at">----/--/--</strong>
           </div>
@@ -61,19 +65,34 @@
     <!-- コントロールデッキ -->
     <nav class="control-deck" aria-label="売り場操作">
       <div class="control-deck-inner">
-        <!-- 店舗切替タブ（全店舗で全35品目を取り扱い・主役棚が変化） -->
-        <div class="store-tabs" role="tablist" aria-label="店舗切替">
-          <button type="button" class="store-tab active" data-store="supermarket" role="tab" aria-selected="true">
-            <span>🛒</span><span>スーパー本館</span>
+        <!-- 9つの集合（本館＋8専門館）横スクロール／スワイプ連動タブバー -->
+        <div class="hall-tabs-scroll" id="hall-tabs-bar" role="tablist" aria-label="専門館・集合切替">
+          <button type="button" class="hall-tab active" data-hall="main_35" role="tab" aria-selected="true">
+            <span>🛒</span><span>本館・中核35</span>
           </button>
-          <button type="button" class="store-tab" data-store="specialty_materials" role="tab" aria-selected="false">
-            <span>🏗️</span><span>資材専門店</span>
+          <button type="button" class="hall-tab" data-hall="hall_commodities" role="tab" aria-selected="false">
+            <span>🛢️</span><span>資源・コモディティ館</span>
           </button>
-          <button type="button" class="store-tab" data-store="specialty_energy" role="tab" aria-selected="false">
-            <span>⚡</span><span>エネルギー専門店</span>
+          <button type="button" class="hall-tab" data-hall="hall_global_macro" role="tab" aria-selected="false">
+            <span>🌐</span><span>世界通貨・金利・指数館</span>
           </button>
-          <button type="button" class="store-tab" data-store="specialty_food" role="tab" aria-selected="false">
-            <span>🌾</span><span>食料専門店</span>
+          <button type="button" class="hall-tab" data-hall="hall_materials" role="tab" aria-selected="false">
+            <span>🏗️</span><span>建設・素材・インフラ館</span>
+          </button>
+          <button type="button" class="hall-tab" data-hall="hall_logistics_energy" role="tab" aria-selected="false">
+            <span>⚡</span><span>運輸・物流・電力供給館</span>
+          </button>
+          <button type="button" class="hall-tab" data-hall="hall_finance_re" role="tab" aria-selected="false">
+            <span>🏦</span><span>金融・不動産・商社館</span>
+          </button>
+          <button type="button" class="hall-tab" data-hall="hall_tech_auto" role="tab" aria-selected="false">
+            <span>🤖</span><span>ハイテク・自動車・機械館</span>
+          </button>
+          <button type="button" class="hall-tab" data-hall="hall_food_life" role="tab" aria-selected="false">
+            <span>🌾</span><span>食料・消費・生活・医療館</span>
+          </button>
+          <button type="button" class="hall-tab" data-hall="hall_prime_complement" role="tab" aria-selected="false">
+            <span>🏢</span><span>プライム主力・補完館</span>
           </button>
         </div>
 
@@ -106,23 +125,32 @@
 
   <!-- メインワークスペース -->
   <main class="main-workspace">
-    <!-- ビュー切替タブ（「店内フロアマップ」⇄「全35品目リスト」） -->
+    <!-- ビュー切替タブ（「店内フロアマップ」⇄「全500品目リスト」） -->
     <div class="view-switcher-bar" role="tablist" aria-label="表示モード切替">
       <button type="button" class="view-tab-btn active" data-view-tab="map" role="tab" aria-selected="true">
-        🗺️ 店内フロアマップ（配置で覚える全35品目）
+        🗺️ 専門館フロアマップ（配置＆スワイプ切替）
       </button>
       <button type="button" class="view-tab-btn" data-view-tab="list" role="tab" aria-selected="false">
-        📋 全35品目インデックスリスト（検索・一覧）
+        📋 全500品目インデックスリスト（横断検索・一覧）
       </button>
     </div>
 
-    <!-- タブ1：店内フロアマップ（構造・理由ラベル付き固定配置） -->
+    <!-- タブ1：店内フロアマップ（店舗ごとに棚レイアウトが変化＋左右スワイプで隣館へ移動） -->
     <section class="floormap-panel" id="view-panel-map" aria-labelledby="floormap-heading">
       <div class="panel-top-bar">
         <div class="panel-title-group">
-          <span class="store-badge" id="map-store-badge">本館・全35品目配置</span>
+          <span class="store-badge" id="map-store-badge">本館・中核35品目</span>
           <h2 id="floormap-heading" class="panel-title">スーパー本館 店内構造マップ</h2>
         </div>
+        <div class="hall-swipe-nav">
+          <button type="button" class="hall-step-btn" id="prev-hall-btn" title="前の館へ">◀ 前の館</button>
+          <span class="swipe-hint-pill">👈 スワイプで隣の館へ 👉</span>
+          <button type="button" class="hall-step-btn" id="next-hall-btn" title="次の館へ">次の館 ▶</button>
+        </div>
+      </div>
+
+      <div class="panel-sub-row">
+        <p class="panel-subtitle" id="map-store-desc">読み込み中...</p>
         <div class="heatmap-legend" aria-label="色分け凡例">
           <span class="leg-chip leg-down-strong">大特価</span>
           <span class="leg-chip leg-down">値下がり</span>
@@ -131,37 +159,42 @@
           <span class="leg-chip leg-up-strong">高騰警報</span>
         </div>
       </div>
-      <p class="panel-subtitle" id="map-store-desc">読み込み中...</p>
 
-      <div id="store-blueprint"></div>
+      <!-- 動的代表銘柄（ダイナミックプロキシ）選出バー -->
+      <div id="dynamic-proxy-banner"></div>
+
+      <!-- 店舗別レイアウト本体（スワイプ対象領域） -->
+      <div id="store-blueprint" class="swipeable-map-zone"></div>
     </section>
 
-    <!-- タブ2：全35品目インデックスリスト -->
+    <!-- タブ2：全500品目インデックスリスト -->
     <section class="catalog-panel" id="view-panel-list" aria-labelledby="catalog-heading" hidden>
       <div class="panel-top-bar">
         <div class="panel-title-group">
-          <span class="catalog-count-badge" id="catalog-count-badge">全35品目</span>
-          <h2 id="catalog-heading" class="panel-title">全取扱商品・指標リスト（全店舗共通35品目）</h2>
+          <span class="catalog-count-badge" id="catalog-count-badge">全500品目</span>
+          <h2 id="catalog-heading" class="panel-title">全取扱商品・指標リスト（全500品目網羅）</h2>
         </div>
         <div class="catalog-scope-tabs" role="group" aria-label="リスト表示範囲">
-          <button type="button" class="scope-btn active" data-list-scope="all">全35品目表示</button>
-          <button type="button" class="scope-btn" data-list-scope="featured">選択中専門店の主役のみ</button>
+          <button type="button" class="scope-btn active" data-list-scope="all">全500品目表示</button>
+          <button type="button" class="scope-btn" data-list-scope="current_hall">選択中の館のみ</button>
+          <button type="button" class="scope-btn" data-list-scope="main_35">中核35品目のみ</button>
         </div>
       </div>
 
       <div class="catalog-tools">
-        <input type="search" id="catalog-search" class="catalog-search-input" placeholder="🔍 品目名・カテゴリ・コードで検索（例：銅、小麦、鉄鋼、金利）..." aria-label="全品目リストを検索">
-        <div class="catalog-filter-pills" role="group" aria-label="騰落フィルタ">
+        <input type="search" id="catalog-search" class="catalog-search-input" placeholder="🔍 500品目から検索（例：銅、小麦、鹿島、フジクラ、NVIDIA、豪ドル、利回り）..." aria-label="全500品目リストを検索">
+        <div class="catalog-filter-pills" role="group" aria-label="騰落・検証フィルタ">
           <button type="button" class="mini-filter active" data-list-filter="all">すべて</button>
           <button type="button" class="mini-filter" data-list-filter="down">🏷️ 特売・値下がり</button>
           <button type="button" class="mini-filter" data-list-filter="up">🔥 高騰・値上がり</button>
+          <button type="button" class="mini-filter" data-list-filter="fx_inv">💱 為替逆転あり</button>
         </div>
       </div>
 
       <div class="catalog-scroll-box" id="catalog-list-container"></div>
     </section>
 
-    <!-- レジ横ミニクイズコーナー -->
+    <!-- レジ横ミニクイズコーナー（市況ちゃん大きめ表示） -->
     <section class="quiz-panel" id="quiz-section" aria-labelledby="quiz-heading">
       <div class="panel-top-bar quiz-top-bar">
         <div class="panel-title-group">
@@ -174,22 +207,28 @@
   </main>
 
   <footer class="store-footer">
-    <p>マーケットスーパー市況館｜学習・定点観測用ビジュアルビューワー（投資助言を目的としたものではありません）</p>
+    <p>マーケットスーパー市況館｜全500品目・学習＆定点観測ビューワー（投資助言を目的としたものではありません）</p>
   </footer>
 
-  <!-- 詳細図鑑モーダル（タップ後に開く濃厚解説ビュー） -->
+  <!-- 詳細図鑑モーダル（左右スワイプで前後の品目へ移動可能・市況ちゃん大きめ表示） -->
   <div class="modal-backdrop" id="detail-modal" role="dialog" aria-modal="true" aria-labelledby="modal-item-name" hidden>
-    <div class="modal-dialog">
+    <div class="modal-dialog" id="modal-swipe-surface">
       <div class="modal-top-bar">
         <div class="modal-nav-left">
-          <button type="button" class="modal-back-btn" id="modal-back-btn" hidden>← 前の商品に戻る</button>
+          <button type="button" class="modal-step-btn" id="modal-prev-item-btn" title="前の品目へ">◀ 前の品目</button>
+          <button type="button" class="modal-step-btn" id="modal-next-item-btn" title="次の品目へ">次の品目 ▶</button>
+          <button type="button" class="modal-back-btn" id="modal-back-btn" hidden>↩ 波及元に戻る</button>
           <div class="modal-breadcrumbs" id="modal-breadcrumbs"></div>
         </div>
         <button type="button" class="modal-close-btn" id="modal-close-btn" aria-label="閉じる">✕</button>
       </div>
 
-      <div class="modal-scroll-area">
-        <!-- 1. 商品ヘッダー＆Wikipediaリンク -->
+      <div class="modal-swipe-banner">
+        <span>👈 画面を左右にスワイプすると隣り合う品目の図鑑へ切り替わります 👉</span>
+      </div>
+
+      <div class="modal-scroll-area" id="modal-scroll-area">
+        <!-- 1. 商品ヘッダー＆Wikipediaリンク＆大きめ市況ちゃん -->
         <div class="modal-item-header">
           <div class="modal-title-block">
             <div class="modal-ticker-row">
@@ -201,14 +240,20 @@
             </div>
             <h2 class="modal-item-name" id="modal-item-name">商品名</h2>
             <div class="modal-mascot-note">
-              <span id="modal-mascot-svg"></span>
-              <p class="modal-pop-comment" id="modal-pop-comment">店員メモ</p>
+              <span class="modal-mascot-big" id="modal-mascot-svg"></span>
+              <div class="modal-mascot-text-wrap">
+                <p class="modal-pop-comment" id="modal-pop-comment">店員メモ</p>
+                <div id="modal-check-notes" class="modal-check-notes"></div>
+              </div>
             </div>
           </div>
           <div class="modal-seal-wrap">
             <span class="pop-seal modal-pop-seal" id="modal-badge-seal">安定価格</span>
           </div>
         </div>
+
+        <!-- ダイナミック代表選出の補足（該当品目の場合） -->
+        <div id="modal-proxy-info-box" class="modal-proxy-box" hidden></div>
 
         <!-- 2. 現在価格＆4期間騰落＆1年レンジバー -->
         <div class="modal-price-panel">
@@ -232,10 +277,10 @@
           </div>
         </div>
 
-        <!-- 3. インラインSVG価格推移グラフ -->
+        <!-- 3. インラインSVG価格推移グラフ（ここはスワイプ除外でタッチ追従優先） -->
         <div class="modal-chart-section">
           <div class="chart-toolbar">
-            <h3 class="section-subtitle">📈 価格推移グラフ</h3>
+            <h3 class="section-subtitle">📈 価格推移グラフ（365日オンデマンド履歴）</h3>
             <div class="chart-controls">
               <div class="chart-period-tabs" role="group" aria-label="グラフ期間">
                 <button type="button" class="chart-tab-btn" data-chart-period="1m">1ヶ月</button>
@@ -330,7 +375,8 @@
   </div>
 
   <!-- ローカル環境(file://)フォールバック用データ -->
-  <script src="data/market_data.js"></script>
+  <script src="data/market_summary_data.js"></script>
+  <script src="data/market_history_bundle.js"></script>
   <script src="data/quiz_master_data.js"></script>
 
   <!-- アプリケーションモジュール -->

@@ -1,7 +1,7 @@
 // Auto-generated CORS fallback for local file://
 window.QUIZ_MASTER_DATA = {
-  "version": "3.0",
-  "description": "マーケットスーパー市況館：商品市況・マクロ経済3択知識クイズマスタ（全18問）",
+  "version": "4.0",
+  "description": "マーケットスーパー市況館：商品市況・マクロ経済3択知識クイズマスタ（全20問）",
   "questions": [
     {
       "id": "q_copper_doctor",
@@ -117,7 +117,7 @@ window.QUIZ_MASTER_DATA = {
         "電力・ガス業"
       ],
       "answer_index": 0,
-      "explanation": "金利が上昇すると銀行の貸出金利や国債運用利回りが改善し収益（利ザヤ）が拡大しやすいため、三菱UFJなどの銀行株は金利上昇の代表指標になります。",
+      "explanation": "金利が上昇すると銀行の貸出金利や国債運用利回りが改善し収益（利ザヤ）が拡大しやすいため、メガバンクなどの銀行株は金利上昇の代表指標になります。",
       "related_item_id": "jp_bank"
     },
     {
@@ -175,7 +175,7 @@ window.QUIZ_MASTER_DATA = {
     {
       "id": "q_shipping_indicator",
       "category": "海運・物流",
-      "question": "日本郵船などの海運株や海上運賃指標が急騰しているとき、世界経済では何が起きているサイン？",
+      "question": "日本郵船や商船三井などの海運株・海上運賃指標が急騰しているとき、世界経済では何が起きているサイン？",
       "choices": [
         "世界の荷動き活発化、または海峡封鎖など航路の混乱",
         "世界中の貿易が完全にストップしている",
@@ -188,7 +188,7 @@ window.QUIZ_MASTER_DATA = {
     {
       "id": "q_trading_company",
       "category": "資源・商社",
-      "question": "三菱商事などの日本の総合商社は、1Fの資源価格（原油・LNG・銅・穀物）と円安が同時に進むと業績にどう働きやすい？",
+      "question": "三菱商事や三井物産などの総合商社は、1Fの資源価格（原油・LNG・銅・穀物）と円安が同時に進むと業績にどう働きやすい？",
       "choices": [
         "海外資源権益の利益と円換算額が膨らみ追い風になりやすい",
         "必ず赤字になる",
@@ -212,17 +212,17 @@ window.QUIZ_MASTER_DATA = {
       "related_item_id": "nat_gas"
     },
     {
-      "id": "q_soybean_byproduct",
-      "category": "穀物・食料",
-      "question": "大豆から食用油を搾ったあとに残る『大豆ミール』は、主に何として使われている？",
+      "id": "q_vix_fear",
+      "category": "市場心理・リスク",
+      "question": "米国S&P500オプションの変動率から算出され、金融危機やショック時に急騰する『VIX指数』の別名は？",
       "choices": [
-        "家畜の重要なタンパク質飼料",
-        "建築用コンクリートの骨材",
-        "半導体のシリコン原料"
+        "恐怖指数",
+        "幸福指数",
+        "消費者物価指数"
       ],
       "answer_index": 0,
-      "explanation": "大豆は『畑の肉』と呼ばれるほどタンパク質が豊富で、食用油だけでなく搾りかすも家畜飼料として世界の食肉生産を支えています。",
-      "related_item_id": "soybean"
+      "explanation": "VIX指数は投資家の不安心理の強さを映すため『恐怖指数』と呼ばれ、数値が30を超えると市場が強く警戒しているサインになります。",
+      "related_item_id": "vix"
     },
     {
       "id": "q_semi_datacenter",
@@ -236,6 +236,32 @@ window.QUIZ_MASTER_DATA = {
       "answer_index": 0,
       "explanation": "AIデータセンターは莫大な電力と太い送電ケーブル・冷却設備を必要とするため、半導体関連株だけでなく銅やエネルギーの需要拡大にもつながります。",
       "related_item_id": "jp_semi"
+    },
+    {
+      "id": "q_aud_commodity",
+      "category": "為替・資源国通貨",
+      "question": "鉄鉱石・石炭・銅・小麦などの輸出が盛んで、1Fの資源価格が上昇すると買われやすい『資源国通貨』の代表はどれ？",
+      "choices": [
+        "豪ドル（オーストラリアドル）",
+        "スイスフラン",
+        "日本円"
+      ],
+      "answer_index": 0,
+      "explanation": "オーストラリアは世界有数の資源・農産物輸出国であるため、豪ドル円は1Fの金属・エネルギー・穀物市況や中国景気と連動しやすい特徴があります。",
+      "related_item_id": "audjpy"
+    },
+    {
+      "id": "q_fx_inversion",
+      "category": "為替・価格の読み方",
+      "question": "海外の原油先物（ドル建て）が前日より-1%値下がりしているのに、円換算価格（円/L）が+1%値上がりしている場合、何が起きている？",
+      "choices": [
+        "原油の下落以上に『円安』が進行した",
+        "原油が2倍に高騰した",
+        "計算機の故障である"
+      ],
+      "answer_index": 0,
+      "explanation": "円換算価格は『現地価格 × ドル円レート』で決まるため、現地相場が下がってもそれ以上に円安が進むと国内の仕入れ値ベースでは値上がりします。",
+      "related_item_id": "usdjpy"
     }
   ]
 };

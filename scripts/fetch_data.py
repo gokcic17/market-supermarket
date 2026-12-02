@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-マーケットスーパー市況館：365日自動データ取得・加工スクリプト（RSS廃止・一般要因分離版）
+マーケットスーパー市況館：全500品目・二層分割・乖離チェック・ダイナミック代表自動選出スクリプト
 """
 
 import argparse
@@ -15,86 +15,47 @@ from zoneinfo import ZoneInfo
 
 try:
     import yfinance as yf
+    import pandas as pd
     HAS_LIVE_DEPS = True
 except ImportError:
     HAS_LIVE_DEPS = False
-
-try:
-    from curl_cffi import requests as curl_requests
-    HAS_CURL_CFFI = True
-except ImportError:
-    HAS_CURL_CFFI = False
 
 from items_config import ITEMS_MASTER
 
 JST = ZoneInfo("Asia/Tokyo")
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA_DIR = os.path.join(BASE_DIR, "data")
-MARKET_JSON_PATH = os.path.join(DATA_DIR, "market.json")
-MARKET_JS_PATH = os.path.join(DATA_DIR, "market_data.js")
+HISTORY_DIR = os.path.join(DATA_DIR, "history")
+
+SUMMARY_JSON_PATH = os.path.join(DATA_DIR, "market_summary.json")
+SUMMARY_JS_PATH = os.path.join(DATA_DIR, "market_summary_data.js")
+HISTORY_BUNDLE_JS_PATH = os.path.join(DATA_DIR, "market_history_bundle.js")
 
 
-def create_yf_session():
-    if not HAS_CURL_CFFI:
-        return None
+def load_existing_summary():
+    if not os.path.exists(SUMMARY_JSON_PATH):
+        return {}, {}
     try:
-        return curl_requests.Session(impersonate="chrome")
-    except Exception:
-        return None
-
-
-def load_existing_market_data():
-    if not os.path.exists(MARKET_JSON_PATH):
-        return {}
-    try:
-        with open(MARKET_JSON_PATH, "r", encoding="utf-8") as f:
+        with open(SUMMARY_JSON_PATH, "r", encoding="utf-8") as f:
             data = json.load(f)
-        items = data.get("items", [])
-        return {item["id"]: item for item in items if "id" in item}
+        items_map = {it["id"]: it for it in data.get("items", []) if "id" in it}
+        prev_proxies = data.get("dynamic_proxies", {})
+        return items_map, prev_proxies
     except Exception as e:
-        print(f"[WARN] 既存 market.json 読み込み失敗: {e}")
-        return {}
+        print(f"[WARN] 既存 market_summary.json 読み込み失敗: {e}")
+        return {}, {}
 
 
-def fetch_ticker_history(ticker_symbol, session=None, max_retries=3):
-    for attempt in range(1, max_retries + 1):
-        try:
-            if session is not None and attempt == 1:
-                try:
-                    ticker = yf.Ticker(ticker_symbol, session=session)
-                    df = ticker.history(period="18mo", interval="1d", auto_adjust=True)
-                except Exception:
-                    ticker = yf.Ticker(ticker_symbol)
-                    df = ticker.history(period="18mo", interval="1d", auto_adjust=True)
-            else:
-                ticker = yf.Ticker(ticker_symbol)
-                df = ticker.history(period="18mo", interval="1d", auto_adjust=True)
-
-            if df is None or df.empty or "Close" not in df.columns:
-                raise ValueError("取得データが空です")
-
-            records = []
-            for idx, row in df.iterrows():
-                close_val = row["Close"]
-                if close_val is None or math.isnan(float(close_val)) or float(close_val) <= 0:
-                    continue
-                date_str = idx.strftime("%Y-%m-%d")
-                records.append({"date": date_str, "close": float(close_val)})
-
-            dedup = {r["date"]: r["close"] for r in records}
-            sorted_records = [{"date": d, "close": dedup[d]} for d in sorted(dedup.keys())]
-
-            if len(sorted_records) < 2:
-                raise ValueError(f"有効営業日数不足 ({len(sorted_records)}件)")
-
-            return sorted_records[-365:]
-
-        except Exception as e:
-            print(f"[WARN] {ticker_symbol} リトライ ({attempt}/{max_retries}): {e}")
-            if attempt < max_retries:
-                time.sleep(random.uniform(1.5, 3.0))
-
-    return None
+def load_existing_item_history(item_id):
+    p = os.path.join(HISTORY_DIR, f"{item_id}.json")
+    if not os.path.exists(p):
+        return []
+    try:
+        with open(p, "r", encoding="utf-8") as f:
+            obj = json.load(f)
+        return obj.get("history", [])
+    except Exception:
+        return []
 
 
 def compute_change_pct(values, lookback_days):
@@ -106,6 +67,14 @@ def compute_change_pct(values, lookback_days):
     if base == 0:
         return 0.0
     return round(((latest - base) / base) * 100.0, 2)
+
+
+def round_price_smart(val):
+    if val >= 1000:
+        return round(val, 1)
+    if val >= 10:
+        return round(val, 2)
+    return round(val, 3)
 
 
 def determine_badge(change_1d, change_1w, range_pos_1y):
@@ -120,15 +89,119 @@ def determine_badge(change_1d, change_1w, range_pos_1y):
     return {"type": "normal", "label": "安定価格", "pop_comment": "本日は落ち着いた値動きです"}
 
 
-def round_price_smart(val):
-    if val >= 1000:
-        return round(val, 1)
-    if val >= 10:
-        return round(val, 2)
-    return round(val, 3)
+def run_quality_checks(item_cfg, c_1d, raw_c_1d, latest_date, anchor_date_str):
+    flags = []
+    notes = []
+
+    # 1. 日付鮮度チェック (Staleness Check)
+    is_stale = False
+    try:
+        d_item = datetime.date.fromisoformat(latest_date)
+        d_anch = datetime.date.fromisoformat(anchor_date_str)
+        if (d_anch - d_item).days >= 4:
+            is_stale = True
+            flags.append("stale_date")
+            notes.append(f"基準日({anchor_date_str})より営業日が古い可能性あり({latest_date})")
+    except Exception:
+        pass
+
+    # 2. 単日急変・先物ロールオーバー外れ値チェック (Spike / Roll Check)
+    is_spike = False
+    spike_threshold = 18.0 if item_cfg["category"] == "暗号資産" else 11.5
+    if abs(raw_c_1d) >= spike_threshold:
+        is_spike = True
+        flags.append("extreme_spike")
+        notes.append(f"単日変動({raw_c_1d:+.2f}%)が大きく、先物限月交代や特殊要因の可能性あり")
+
+    # 3. 円換算 vs 元通貨の符号逆転チェック (FX Inversion Check)
+    fx_inverted = False
+    if item_cfg["currency"] != "JPY" and ((c_1d > 0.3 and raw_c_1d < -0.3) or (c_1d < -0.3 and raw_c_1d > 0.3)):
+        fx_inverted = True
+        flags.append("fx_inverted")
+        if c_1d > 0 and raw_c_1d < 0:
+            notes.append(f"現地価格は下落({raw_c_1d:+.2f}%)しているが、円安進行により円換算では上昇({c_1d:+.2f}%)")
+        else:
+            notes.append(f"現地価格は上昇({raw_c_1d:+.2f}%)しているが、円高進行により円換算では下落({c_1d:+.2f}%)")
+
+    return {
+        "is_stale": is_stale,
+        "is_spike": is_spike,
+        "fx_inverted": fx_inverted,
+        "flags": flags,
+        "notes": notes
+    }
 
 
-def build_item_payload(item_cfg, raw_records, usdjpy_map, fallback_usdjpy, today_jst_str):
+def select_dynamic_proxies(summary_items, prev_proxies):
+    """
+    業種グループ（proxy_group）ごとに、現在の経済動向を最もよく表している代表銘柄を自動選出する。
+    ヒステリシス（スコア差が一定以上になった場合のみ交代）を設け、ノイズでの毎日入れ替わりを防ぐ。
+    """
+    groups = {}
+    for it in summary_items:
+        pg = it.get("proxy_group")
+        if not pg:
+            continue
+        if it.get("checks", {}).get("is_stale") or it.get("checks", {}).get("is_spike"):
+            continue
+        groups.setdefault(pg, []).append(it)
+
+    result = {}
+    for pg, candidates in groups.items():
+        if not candidates:
+            continue
+
+        scored = []
+        for c in candidates:
+            cp = c.get("change_pct", {})
+            c1d = abs(cp.get("1d", 0.0))
+            c1w = abs(cp.get("1w", 0.0))
+            c1m = abs(cp.get("1m", 0.0))
+            rpos = c.get("stats_1y", {}).get("range_pos", 0.5)
+            extremity = abs(rpos - 0.5) * 2.0  # 0..1 (1年高値圏/安値圏に近いほど高い)
+
+            # 1週間・1ヶ月の中期トレンド鮮明度と1年レンジ上の位置を重視
+            score = round(c1w * 1.6 + c1m * 0.9 + c1d * 0.7 + extremity * 4.5, 2)
+            scored.append((score, c))
+
+        scored.sort(key=lambda x: x[0], reverse=True)
+        best_score, best_item = scored[0]
+
+        prev_entry = prev_proxies.get(pg)
+        chosen_item = best_item
+        chosen_score = best_score
+
+        if prev_entry:
+            prev_id = prev_entry.get("selected_id")
+            prev_match = next(((s, it) for s, it in scored if it["id"] == prev_id), None)
+            if prev_match is not None:
+                prev_score, prev_it = prev_match
+                # スコア差が2.5pt未満なら既存代表を維持（チャタリング防止）
+                if best_score - prev_score < 2.5:
+                    chosen_item = prev_it
+                    chosen_score = prev_score
+
+        cp = chosen_item.get("change_pct", {})
+        w1 = cp.get("1w", 0.0)
+        m1 = cp.get("1m", 0.0)
+        rpos_pct = round(chosen_item.get("stats_1y", {}).get("range_pos", 0.5) * 100)
+        reason = f"1週間比 {w1:+.2f}%・1ヶ月比 {m1:+.2f}%（1年レンジ位置 {rpos_pct}%）とセクター動向が最も鮮明"
+
+        result[pg] = {
+            "proxy_group": pg,
+            "selected_id": chosen_item["id"],
+            "selected_name": chosen_item["name"],
+            "selected_short_name": chosen_item["short_name"],
+            "ticker": chosen_item["ticker"],
+            "score": chosen_score,
+            "reason": reason,
+            "candidate_ids": [it["id"] for _, it in scored]
+        }
+
+    return result
+
+
+def build_item_records(item_cfg, raw_records, usdjpy_map, fallback_usdjpy, today_jst_str, anchor_date_str):
     history = []
     last_fx = fallback_usdjpy
     sorted_fx_dates = sorted(usdjpy_map.keys())
@@ -177,17 +250,19 @@ def build_item_payload(item_cfg, raw_records, usdjpy_map, fallback_usdjpy, today
 
     badge = determine_badge(c_1d, c_1w, range_pos_1y)
     is_closed = (latest_date != today_jst_str)
+    checks = run_quality_checks(item_cfg, c_1d, raw_c_1d, latest_date, anchor_date_str)
 
-    return {
+    summary_obj = {
         "id": item_cfg["id"],
         "name": item_cfg["name"],
         "short_name": item_cfg["short_name"],
         "floor": item_cfg["floor"],
-        "store": item_cfg["store"],
-        "zone": item_cfg.get("zone", "base_energy"),
+        "hall": item_cfg["hall"],
+        "zone": item_cfg["zone"],
         "category": item_cfg["category"],
-        "priority": item_cfg["priority"],
-        "importance": item_cfg["importance"],
+        "is_main_map": item_cfg.get("is_main_map", False),
+        "importance": item_cfg.get("importance", 3),
+        "proxy_group": item_cfg.get("proxy_group"),
         "ticker": item_cfg["ticker"],
         "currency": item_cfg["currency"],
         "unit_label": item_cfg["unit_label"],
@@ -203,6 +278,7 @@ def build_item_payload(item_cfg, raw_records, usdjpy_map, fallback_usdjpy, today
         "raw_change_1d": raw_c_1d,
         "stats_1y": {"min_jpy": min_1y, "max_jpy": max_1y, "range_pos": range_pos_1y},
         "badge": badge,
+        "checks": checks,
         "summary": item_cfg["summary"],
         "why_important": item_cfg["why_important"],
         "up_factors": item_cfg.get("up_factors", []),
@@ -210,20 +286,42 @@ def build_item_payload(item_cfg, raw_records, usdjpy_map, fallback_usdjpy, today
         "winners_losers": item_cfg.get("winners_losers", {}),
         "history_story": item_cfg.get("history_story", ""),
         "wiki_url": item_cfg.get("wiki_url", ""),
-        "ripple_to": item_cfg.get("ripple_to", []),
+        "ripple_to": item_cfg.get("ripple_to", [])
+    }
+
+    history_obj = {
+        "id": item_cfg["id"],
+        "ticker": item_cfg["ticker"],
+        "unit_label": item_cfg["unit_label"],
+        "raw_unit_label": item_cfg["raw_unit_label"],
         "history": history
     }
 
+    return summary_obj, history_obj
 
-def write_outputs(market_payload):
+
+def write_all_outputs(summary_payload, history_bundle_map):
     os.makedirs(DATA_DIR, exist_ok=True)
-    with open(MARKET_JSON_PATH, "w", encoding="utf-8") as f:
-        json.dump(market_payload, f, ensure_ascii=False, indent=2)
+    os.makedirs(HISTORY_DIR, exist_ok=True)
 
-    with open(MARKET_JS_PATH, "w", encoding="utf-8") as f:
-        f.write("// Auto-generated by fetch_data.py (CORS fallback for local file://)\n")
-        f.write("window.MARKET_DATA = ")
-        json.dump(market_payload, f, ensure_ascii=False, indent=2)
+    with open(SUMMARY_JSON_PATH, "w", encoding="utf-8") as f:
+        json.dump(summary_payload, f, ensure_ascii=False, separators=(",", ":"))
+
+    with open(SUMMARY_JS_PATH, "w", encoding="utf-8") as f:
+        f.write("// Auto-generated dual-layer summary fallback for file://\n")
+        f.write("window.MARKET_SUMMARY_DATA = ")
+        json.dump(summary_payload, f, ensure_ascii=False, separators=(",", ":"))
+        f.write(";\n")
+
+    for item_id, hist_obj in history_bundle_map.items():
+        p = os.path.join(HISTORY_DIR, f"{item_id}.json")
+        with open(p, "w", encoding="utf-8") as f:
+            json.dump(hist_obj, f, ensure_ascii=False, separators=(",", ":"))
+
+    with open(HISTORY_BUNDLE_JS_PATH, "w", encoding="utf-8") as f:
+        f.write("// Auto-generated history bundle for offline file:// fallback\n")
+        f.write("window.MARKET_HISTORY_BUNDLE = ")
+        json.dump(history_bundle_map, f, ensure_ascii=False, separators=(",", ":"))
         f.write(";\n")
 
 
@@ -238,8 +336,9 @@ def generate_sample_dataset():
             biz_dates.append(cur.strftime("%Y-%m-%d"))
         cur -= datetime.timedelta(days=1)
     biz_dates.reverse()
+    anchor_date = biz_dates[-1]
 
-    rng = random.Random(20261201)
+    rng = random.Random(20261202)
     fx_val = 148.0
     usdjpy_records = []
     for d in biz_dates:
@@ -250,125 +349,208 @@ def generate_sample_dataset():
     usdjpy_map = {r["date"]: r["close"] for r in usdjpy_records}
     latest_fx = usdjpy_records[-1]["close"]
 
-    items_output = []
+    summary_items = []
+    history_bundle = {}
+
+    shocks = {
+        "copper": 0.032, "wti_oil": -0.029, "wheat": 0.027,
+        "jp_steel": -0.026, "gold": 0.016, "jp_bank": 0.021,
+        "coffee": -0.018, "jp_kajima": 0.028, "jp_fujikura": 0.036,
+        "jp_advantest": 0.031, "jp_itochu": 0.019
+    }
+
     for cfg in ITEMS_MASTER:
         if cfg["id"] == "usdjpy":
             raw_recs = usdjpy_records
         else:
-            val = cfg["sample_base"] * rng.uniform(0.90, 1.04)
+            val = cfg["sample_base"] * rng.uniform(0.90, 1.05)
             raw_recs = []
-            shocks = {
-                "copper": 0.032, "wti_oil": -0.029, "wheat": 0.027,
-                "jp_steel": -0.026, "gold": 0.016, "jp_bank": 0.021, "coffee": -0.018
-            }
             shock_last = shocks.get(cfg["id"], 0.0)
             for i, d in enumerate(biz_dates):
                 if i == len(biz_dates) - 1 and shock_last != 0.0:
                     val *= (1.0 + shock_last)
                 else:
-                    val *= (1.0 + rng.gauss(0.0002, 0.0105))
-                val = max(cfg["sample_base"] * 0.45, val)
+                    val *= (1.0 + rng.gauss(0.0002, 0.0108))
+                val = max(cfg["sample_base"] * 0.42, val)
                 raw_recs.append({"date": d, "close": val})
 
-        built = build_item_payload(cfg, raw_recs, usdjpy_map, latest_fx, today_str)
-        built["fetch_status"] = "sample"
-        items_output.append(built)
+        s_obj, h_obj = build_item_records(cfg, raw_recs, usdjpy_map, latest_fx, today_str, anchor_date)
+        s_obj["fetch_status"] = "sample"
+        summary_items.append(s_obj)
+        history_bundle[cfg["id"]] = h_obj
 
-    market_payload = {
+    dynamic_proxies = select_dynamic_proxies(summary_items, {})
+    stale_count = sum(1 for it in summary_items if it["checks"]["is_stale"])
+    spike_count = sum(1 for it in summary_items if it["checks"]["is_spike"])
+    fx_inv_count = sum(1 for it in summary_items if it["checks"]["fx_inverted"])
+
+    summary_payload = {
         "meta": {
-            "version": "3.0",
+            "version": "4.0",
             "mode": "sample",
             "updated_at": now_jst.strftime("%Y-%m-%d %H:%M:%S JST"),
-            "latest_business_date": biz_dates[-1],
+            "latest_business_date": anchor_date,
             "usdjpy_latest": round(latest_fx, 2),
-            "total_items": len(items_output),
-            "success_count": len(items_output),
-            "fallback_count": 0
+            "total_items": len(summary_items),
+            "success_count": len(summary_items),
+            "fallback_count": 0,
+            "health": {
+                "stale_count": stale_count,
+                "spike_count": spike_count,
+                "fx_inverted_count": fx_inv_count
+            }
         },
-        "items": items_output
+        "dynamic_proxies": dynamic_proxies,
+        "items": summary_items
     }
-    write_outputs(market_payload)
-    print(f"[OK] サンプルデータを生成しました: {len(items_output)}品目")
+
+    write_all_outputs(summary_payload, history_bundle)
+    print(f"[OK] 全{len(summary_items)}品目の二層サンプルデータ＆分割履歴JSONを生成しました。")
+
+
+def extract_records_from_download(df_multi, ticker_symbol, is_single_ticker=False):
+    try:
+        if is_single_ticker:
+            sub = df_multi
+        else:
+            if ticker_symbol not in df_multi.columns.get_level_values(0):
+                return None
+            sub = df_multi[ticker_symbol]
+
+        if sub is None or sub.empty or "Close" not in sub.columns:
+            return None
+
+        records = []
+        for idx, val in sub["Close"].items():
+            if val is None or math.isnan(float(val)) or float(val) <= 0:
+                continue
+            records.append({"date": idx.strftime("%Y-%m-%d"), "close": float(val)})
+
+        dedup = {r["date"]: r["close"] for r in records}
+        sorted_records = [{"date": d, "close": dedup[d]} for d in sorted(dedup.keys())]
+        if len(sorted_records) < 2:
+            return None
+        return sorted_records[-365:]
+    except Exception:
+        return None
 
 
 def run_live_fetch():
     if not HAS_LIVE_DEPS:
-        print("[ERROR] 必要なライブラリが未インストールです。")
+        print("[ERROR] yfinance / pandas が未インストールです。")
         sys.exit(1)
 
     now_jst = datetime.datetime.now(JST)
     today_jst_str = now_jst.strftime("%Y-%m-%d")
-    print(f"=== 市況データ自動取得開始: {now_jst.strftime('%Y-%m-%d %H:%M:%S JST')} ===")
+    print(f"=== 全{len(ITEMS_MASTER)}品目 バッチ自動取得開始: {now_jst.strftime('%Y-%m-%d %H:%M:%S JST')} ===")
 
-    existing_map = load_existing_market_data()
-    session = create_yf_session()
+    existing_summary_map, prev_proxies = load_existing_summary()
 
-    usdjpy_cfg = next(c for c in ITEMS_MASTER if c["id"] == "usdjpy")
-    usdjpy_records = fetch_ticker_history(usdjpy_cfg["ticker"], session=session)
+    # Batch download in chunks of 100 tickers to stay fast and avoid rate limits
+    all_tickers = [cfg["ticker"] for cfg in ITEMS_MASTER]
+    ticker_to_records = {}
+    chunk_size = 100
 
-    if usdjpy_records is None:
-        if "usdjpy" in existing_map and existing_map["usdjpy"].get("history"):
-            usdjpy_records = [{"date": h["date"], "close": h["raw"]} for h in existing_map["usdjpy"]["history"]]
+    for start in range(0, len(all_tickers), chunk_size):
+        chunk = all_tickers[start:start + chunk_size]
+        print(f"[BATCH] 取得中 ({start + 1}〜{start + len(chunk)} / {len(all_tickers)})...")
+        try:
+            df_chunk = yf.download(
+                tickers=chunk,
+                period="18mo",
+                interval="1d",
+                group_by="ticker",
+                auto_adjust=True,
+                threads=True,
+                progress=False
+            )
+            single = (len(chunk) == 1)
+            for tkr in chunk:
+                recs = extract_records_from_download(df_chunk, tkr, is_single_ticker=single)
+                if recs is not None:
+                    ticker_to_records[tkr] = recs
+        except Exception as e:
+            print(f"[WARN] バッチ取得エラー ({start + 1}〜): {e}")
+        time.sleep(1.5)
+
+    # Ensure USDJPY exists
+    usdjpy_recs = ticker_to_records.get("JPY=X")
+    if not usdjpy_recs:
+        prev_hist = load_existing_item_history("usdjpy")
+        if prev_hist:
+            usdjpy_recs = [{"date": h["date"], "close": h["raw"]} for h in prev_hist]
         else:
-            print("[ERROR] ドル円レート取得失敗")
+            print("[ERROR] ドル円レート(JPY=X)の取得に失敗しました。")
             sys.exit(1)
 
-    usdjpy_map = {r["date"]: r["close"] for r in usdjpy_records}
-    latest_fx = usdjpy_records[-1]["close"]
+    usdjpy_map = {r["date"]: r["close"] for r in usdjpy_recs}
+    latest_fx = usdjpy_recs[-1]["close"]
+    anchor_date = usdjpy_recs[-1]["date"]
 
-    items_output = []
+    summary_items = []
+    history_bundle = {}
     success_count = 0
     fallback_count = 0
 
-    for idx, cfg in enumerate(ITEMS_MASTER):
+    for cfg in ITEMS_MASTER:
         item_id = cfg["id"]
-        print(f"[{idx + 1}/{len(ITEMS_MASTER)}] 取得中: {cfg['name']} ({cfg['ticker']})")
-        if item_id == "usdjpy":
-            raw_records = usdjpy_records
-        else:
-            time.sleep(random.uniform(0.9, 1.9))
-            raw_records = fetch_ticker_history(cfg["ticker"], session=session)
-
-        if raw_records is not None:
-            built = build_item_payload(cfg, raw_records, usdjpy_map, latest_fx, today_jst_str)
-            items_output.append(built)
+        recs = ticker_to_records.get(cfg["ticker"])
+        if recs is not None:
+            s_obj, h_obj = build_item_records(cfg, recs, usdjpy_map, latest_fx, today_jst_str, anchor_date)
+            summary_items.append(s_obj)
+            history_bundle[item_id] = h_obj
             success_count += 1
-        elif item_id in existing_map:
-            cached_item = existing_map[item_id]
-            cached_item["fetch_status"] = "cached"
-            cached_item["is_market_closed"] = True
-            for meta_key in ("zone", "summary", "why_important", "up_factors", "down_factors", "winners_losers", "history_story", "wiki_url", "ripple_to"):
-                if meta_key in cfg:
-                    cached_item[meta_key] = cfg[meta_key]
-            items_output.append(cached_item)
+        elif item_id in existing_summary_map:
+            cached = existing_summary_map[item_id]
+            cached["fetch_status"] = "cached"
+            cached["is_market_closed"] = True
+            summary_items.append(cached)
+            prev_h = load_existing_item_history(item_id)
+            if prev_h:
+                history_bundle[item_id] = {
+                    "id": item_id,
+                    "ticker": cfg["ticker"],
+                    "unit_label": cfg["unit_label"],
+                    "raw_unit_label": cfg["raw_unit_label"],
+                    "history": prev_h
+                }
             fallback_count += 1
 
-    if not items_output:
+    if not summary_items:
         sys.exit(1)
 
-    latest_dates = [it["latest_date"] for it in items_output if "latest_date" in it]
-    overall_latest_date = max(latest_dates) if latest_dates else today_jst_str
+    dynamic_proxies = select_dynamic_proxies(summary_items, prev_proxies)
+    stale_count = sum(1 for it in summary_items if it.get("checks", {}).get("is_stale"))
+    spike_count = sum(1 for it in summary_items if it.get("checks", {}).get("is_spike"))
+    fx_inv_count = sum(1 for it in summary_items if it.get("checks", {}).get("fx_inverted"))
 
-    market_payload = {
+    summary_payload = {
         "meta": {
-            "version": "3.0",
+            "version": "4.0",
             "mode": "live",
             "updated_at": now_jst.strftime("%Y-%m-%d %H:%M:%S JST"),
-            "latest_business_date": overall_latest_date,
+            "latest_business_date": anchor_date,
             "usdjpy_latest": round(latest_fx, 2),
-            "total_items": len(items_output),
+            "total_items": len(summary_items),
             "success_count": success_count,
-            "fallback_count": fallback_count
+            "fallback_count": fallback_count,
+            "health": {
+                "stale_count": stale_count,
+                "spike_count": spike_count,
+                "fx_inverted_count": fx_inv_count
+            }
         },
-        "items": items_output
+        "dynamic_proxies": dynamic_proxies,
+        "items": summary_items
     }
-    write_outputs(market_payload)
-    print(f"=== 完了: 成功 {success_count}品目 / 前回値継承 {fallback_count}品目 ===")
+
+    write_all_outputs(summary_payload, history_bundle)
+    print(f"=== 完了: 成功 {success_count}品目 / 前回値継承 {fallback_count}品目 (要確認: 日付古={stale_count}, 急変={spike_count}, 為替逆転={fx_inv_count}) ===")
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="マーケットスーパー市況館データ取得スクリプト")
-    parser.add_argument("--generate-sample", action="store_true", help="サンプルJSON/JSを生成する")
+    parser = argparse.ArgumentParser(description="マーケットスーパー市況館 全500品目データ取得スクリプト")
+    parser.add_argument("--generate-sample", action="store_true", help="500品目のサンプル二層データを生成する")
     args = parser.parse_args()
     if args.generate_sample:
         generate_sample_dataset()

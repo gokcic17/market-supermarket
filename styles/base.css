@@ -1,5 +1,5 @@
 /* ==========================================================================
-   base.css: 全体配色・ヘッダー・市況ちゃんガイド・切替タブ・キーワード装飾
+   base.css: 全体配色・ヘッダー・市況ちゃんガイド・9専門館タブ・キーワード装飾
    ========================================================================== */
 
 :root {
@@ -14,6 +14,10 @@
   --theme-materials: #2563EB;
   --theme-energy: #D97706;
   --theme-food: #16A34A;
+  --theme-macro: #7C3AED;
+  --theme-finance: #0D9488;
+  --theme-tech: #4F46E5;
+  --theme-complement: #475569;
 
   --up-strong-bg: #FFE4E6;
   --up-strong-border: #E11D48;
@@ -71,7 +75,7 @@ button {
   cursor: pointer;
 }
 
-/* テキスト内の重要キーワード装飾・シンタックスハイライト風バッジ */
+/* テキスト内の重要キーワード装飾 */
 .kw-term {
   font-weight: 900;
   color: #1E293B;
@@ -136,13 +140,8 @@ button {
   flex: 1 1 230px;
 }
 
-.brand-logo {
-  flex-shrink: 0;
-}
-
-.brand-text {
-  min-width: 0;
-}
+.brand-logo { flex-shrink: 0; }
+.brand-text { min-width: 0; }
 
 .brand-tagline {
   display: inline-block;
@@ -158,14 +157,14 @@ button {
 
 .brand-title {
   margin: 0;
-  font-size: 1.32rem;
+  font-size: 1.3rem;
   font-weight: 900;
   color: #FFFFFF;
   text-shadow: 2px 2px 0 var(--border-dark);
   line-height: 1.25;
 }
 
-/* 市況ちゃんガイドカード */
+/* 市況ちゃんガイドカード（ヘッダーはコンパクト維持） */
 .mascot-header-card {
   display: flex;
   align-items: center;
@@ -193,10 +192,7 @@ button {
   50% { transform: translateY(-2.5px); }
 }
 
-.mascot-speech {
-  min-width: 0;
-  flex: 1 1 auto;
-}
+.mascot-speech { min-width: 0; flex: 1 1 auto; }
 
 .mascot-name-tag {
   font-size: 0.66rem;
@@ -207,7 +203,7 @@ button {
 
 .mascot-speech-text {
   margin: 0;
-  font-size: 0.76rem;
+  font-size: 0.75rem;
   font-weight: 800;
   color: var(--text-main);
   line-height: 1.35;
@@ -238,10 +234,7 @@ button {
   color: #166534;
 }
 
-.status-pill.is-closed {
-  background: #FEF3C7;
-  color: #92400E;
-}
+.status-pill.is-closed { background: #FEF3C7; color: #92400E; }
 
 .status-dot {
   width: 7px;
@@ -251,9 +244,7 @@ button {
   flex-shrink: 0;
 }
 
-.status-pill.is-closed .status-dot {
-  background: #D97706;
-}
+.status-pill.is-closed .status-dot { background: #D97706; }
 
 .status-metrics {
   display: flex;
@@ -262,15 +253,8 @@ button {
   font-size: 0.72rem;
 }
 
-.metric-label {
-  color: var(--text-sub);
-  font-weight: 700;
-}
-
-.metric-value {
-  font-weight: 900;
-  font-variant-numeric: tabular-nums;
-}
+.metric-label { color: var(--text-sub); font-weight: 700; }
+.metric-value { font-weight: 900; font-variant-numeric: tabular-nums; }
 
 /* コントロールデッキ */
 .control-deck {
@@ -289,41 +273,48 @@ button {
   min-width: 0;
 }
 
-.store-tabs {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 5px;
-  width: 100%;
+/* 9専門館タブ（横スクロール＋折り返し対応で全画面幅フィット） */
+.hall-tabs-scroll {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: 6px;
+  padding-bottom: 4px;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
 }
 
-.store-tab {
-  display: flex;
+.hall-tab {
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
   gap: 4px;
-  padding: 7px 6px;
+  padding: 6px 11px;
   background: #F4EFE6;
   border: 2px solid var(--border-light);
   border-radius: var(--radius-md);
-  font-size: 0.82rem;
+  font-size: 0.78rem;
   font-weight: 800;
   color: var(--text-sub);
-  min-width: 0;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  flex-shrink: 0;
+  transition: transform 0.1s ease;
 }
 
-.store-tab.active {
+.hall-tab.active {
   color: #FFFFFF;
   border-color: var(--border-dark);
   box-shadow: var(--shadow-pop);
 }
 
-.store-tab[data-store="supermarket"].active { background: var(--theme-supermarket); }
-.store-tab[data-store="specialty_materials"].active { background: var(--theme-materials); }
-.store-tab[data-store="specialty_energy"].active { background: var(--theme-energy); }
-.store-tab[data-store="specialty_food"].active { background: var(--theme-food); }
+.hall-tab[data-hall="main_35"].active { background: var(--theme-supermarket); }
+.hall-tab[data-hall="hall_commodities"].active { background: var(--theme-energy); }
+.hall-tab[data-hall="hall_global_macro"].active { background: var(--theme-macro); }
+.hall-tab[data-hall="hall_materials"].active { background: var(--theme-materials); }
+.hall-tab[data-hall="hall_logistics_energy"].active { background: #0284C7; }
+.hall-tab[data-hall="hall_finance_re"].active { background: var(--theme-finance); }
+.hall-tab[data-hall="hall_tech_auto"].active { background: var(--theme-tech); }
+.hall-tab[data-hall="hall_food_life"].active { background: var(--theme-food); }
+.hall-tab[data-hall="hall_prime_complement"].active { background: var(--theme-complement); }
 
 .control-subrow {
   display: flex;
@@ -384,7 +375,7 @@ button {
   max-width: 100%;
 }
 
-/* ビュー切替タブ（マップ ⇄ 全35品目リスト） */
+/* ビュー切替タブ（マップ ⇄ 全500品目リスト） */
 .view-switcher-bar {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -425,22 +416,7 @@ button {
 }
 
 @media (max-width: 600px) {
-  .brand-title {
-    font-size: 1.14rem;
-  }
-  .store-tabs {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .store-tab {
-    font-size: 0.76rem;
-    padding: 6px 4px;
-  }
-  .view-tab-btn {
-    font-size: 0.75rem;
-    padding: 7px 6px;
-  }
-  .seg-btn {
-    padding: 3px 7px;
-    font-size: 0.72rem;
-  }
+  .brand-title { font-size: 1.12rem; }
+  .view-tab-btn { font-size: 0.74rem; padding: 7px 6px; }
+  .seg-btn { padding: 3px 7px; font-size: 0.72rem; }
 }

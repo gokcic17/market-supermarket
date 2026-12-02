@@ -1,12 +1,12 @@
 /**
  * quiz_engine.js
- * レジ横ミニクイズエンジン（ライブ相場クイズ ＋ 経済知識クイズ ＋ 市況ちゃんリアクション）
+ * レジ横ミニクイズエンジン（ライブ相場クイズ＋経済知識クイズ＋大きめ市況ちゃん90pxリアクション）
  */
 
 window.QuizEngine = (function () {
   "use strict";
 
-  const STORAGE_KEY = "market_supermarket_quiz_stats_v3";
+  const STORAGE_KEY = "market_supermarket_quiz_stats_v4";
   let masterQuestions = [];
   let marketItems = [];
   let currentQuestion = null;
@@ -39,23 +39,28 @@ window.QuizEngine = (function () {
   }
 
   function generateLiveMarketQuestion() {
-    if (!Array.isArray(marketItems) || marketItems.length < 4) return null;
+    // 外れ値・旧日付を除外した信頼できる品目プールからライブ問題を生成
+    const cleanPool = (marketItems || []).filter(function (it) {
+      if (!it.checks) return true;
+      return !it.checks.is_stale && !it.checks.is_spike;
+    });
+    if (cleanPool.length < 6) return null;
 
     const generators = [
       function () {
-        const sortedAsc = marketItems.slice().sort(function (a, b) {
+        const sortedAsc = cleanPool.slice().sort(function (a, b) {
           return (a.change_pct["1d"] || 0) - (b.change_pct["1d"] || 0);
         });
         const target = sortedAsc[0];
         const targetPct = target.change_pct["1d"] || 0;
         if (targetPct >= -0.3) return null;
 
-        const options = shuffleArray([target].concat(shuffleArray(sortedAsc.slice(4)).slice(0, 2)));
+        const options = shuffleArray([target].concat(shuffleArray(sortedAsc.slice(6)).slice(0, 2)));
         return {
           key: "live_drop_" + target.id,
           isLive: true,
-          category: "本日の特売チェック",
-          question: "現在の売り場データで、前営業日比で最も大きく値下がり（お買い得化）している品目はどれ？",
+          category: "本日の特売チェック（全500品目）",
+          question: "全500品目の売り場データで、前営業日比で最も大きく値下がりしている品目はどれ？",
           choices: options.map(function (o) { return o.name + "（" + o.floor + "・" + o.category + "）"; }),
           answer_index: options.findIndex(function (o) { return o.id === target.id; }),
           explanation: "正解は「" + target.name + "」です！最新価格は " + window.SvgChart.formatNumber(target.price_jpy) + " " + target.unit_label + "（前営業日比 " + targetPct.toFixed(2) + "%）です。",
@@ -63,19 +68,19 @@ window.QuizEngine = (function () {
         };
       },
       function () {
-        const sortedDesc = marketItems.slice().sort(function (a, b) {
+        const sortedDesc = cleanPool.slice().sort(function (a, b) {
           return (b.change_pct["1d"] || 0) - (a.change_pct["1d"] || 0);
         });
         const target = sortedDesc[0];
         const targetPct = target.change_pct["1d"] || 0;
         if (targetPct <= 0.3) return null;
 
-        const options = shuffleArray([target].concat(shuffleArray(sortedDesc.slice(4)).slice(0, 2)));
+        const options = shuffleArray([target].concat(shuffleArray(sortedDesc.slice(6)).slice(0, 2)));
         return {
           key: "live_surge_" + target.id,
           isLive: true,
-          category: "本日の高騰警報チェック",
-          question: "現在の売り場データで、前営業日比の上昇率が最も高い（値上がりトップの）品目はどれ？",
+          category: "本日の高騰警報チェック（全500品目）",
+          question: "全500品目の売り場データで、前営業日比の上昇率が最も高い品目はどれ？",
           choices: options.map(function (o) { return o.name + "（" + o.floor + "・" + o.category + "）"; }),
           answer_index: options.findIndex(function (o) { return o.id === target.id; }),
           explanation: "正解は「" + target.name + "」です！前営業日比 +" + targetPct.toFixed(2) + "% の上昇で、現在 " + window.SvgChart.formatNumber(target.price_jpy) + " " + target.unit_label + " です。",
@@ -83,11 +88,11 @@ window.QuizEngine = (function () {
         };
       },
       function () {
-        const sortedRange = marketItems
-          .filter(function (it) { return it.stats_1y && typeof it.stats_1y.range_pos === "number"; })
-          .sort(function (a, b) { return b.stats_1y.range_pos - a.stats_1y.range_pos; });
-        if (sortedRange.length < 4) return null;
-
+        const corePool = cleanPool.filter(function (it) { return it.is_main_map && it.stats_1y; });
+        if (corePool.length < 4) return null;
+        const sortedRange = corePool.slice().sort(function (a, b) {
+          return b.stats_1y.range_pos - a.stats_1y.range_pos;
+        });
         const target = sortedRange[0];
         const options = shuffleArray([target].concat(shuffleArray(sortedRange.slice(-6)).slice(0, 2)));
         const posPct = Math.round(target.stats_1y.range_pos * 100);
@@ -95,7 +100,7 @@ window.QuizEngine = (function () {
           key: "live_high1y_" + target.id,
           isLive: true,
           category: "1年レンジ位置クイズ",
-          question: "過去1年間の最安値〜最高値の幅の中で、現在もっとも『1年最高値圏』に近い位置にある品目はどれ？",
+          question: "本館35品目の中で、過去1年間の最安値〜最高値の幅において現在もっとも『1年最高値圏』に近いのはどれ？",
           choices: options.map(function (o) { return o.name; }),
           answer_index: options.findIndex(function (o) { return o.id === target.id; }),
           explanation: "正解は「" + target.name + "」です！1年レンジの下から " + posPct + "% の高値水準に位置しています。",
@@ -162,7 +167,8 @@ window.QuizEngine = (function () {
     const accuracy = stats.totalAnswered > 0 ? Math.round((stats.totalCorrect / stats.totalAnswered) * 100) : 0;
     const badgeClass = currentQuestion.isLive ? "type-live" : "type-knowledge";
     const badgeLabel = currentQuestion.isLive ? "📊 ライブ相場クイズ" : "🎓 経済知識クイズ";
-    const idleMascot = window.ShikyoMascot ? window.ShikyoMascot.getSvg("greet", 44) : "🐧";
+    // クイズコーナーの市況ちゃんは大きく（90px）表示
+    const bigIdleMascot = window.ShikyoMascot ? window.ShikyoMascot.getSvg("greet", 90) : "🐧";
 
     const choicesHtml = currentQuestion.choices.map(function (choiceText, idx) {
       return (
@@ -191,9 +197,11 @@ window.QuizEngine = (function () {
       '<div class="quiz-choices-list" id="quiz-choices-list">' + choicesHtml + "</div>" +
       "</div>" +
       '<div id="quiz-feedback-area">' +
-      '<div style="padding:14px;border:2px dashed #CBD5E1;border-radius:12px;color:#475569;font-size:0.82rem;display:flex;align-items:center;gap:10px;">' +
-      '<span style="flex-shrink:0;">' + idleMascot + "</span>" +
-      "<span>3択から答えを選んでね！市況ちゃんが解説と関連商品の図鑑を案内するペン♪</span>" +
+      '<div class="quiz-mascot-stage">' +
+      '<span class="quiz-mascot-big">' + bigIdleMascot + "</span>" +
+      '<div style="font-size:0.84rem;font-weight:800;color:#334155;line-height:1.5;">' +
+      "3択から答えを選んでね！<br>市況ちゃんが解説と関連商品の図鑑を案内するペン♪" +
+      "</div>" +
       "</div>" +
       "</div>" +
       "</div>";
@@ -234,13 +242,13 @@ window.QuizEngine = (function () {
         ? '<button type="button" class="quiz-related-btn" data-quiz-jump-id="' + relItem.id + '">📖 「' + relItem.short_name + '」の詳細図鑑を開く</button>'
         : "";
       const reactMascot = window.ShikyoMascot
-        ? window.ShikyoMascot.getSvg(isCorrect ? "happy" : "shock", 46)
+        ? window.ShikyoMascot.getSvg(isCorrect ? "happy" : "shock", 88)
         : "🐧";
 
       feedbackArea.innerHTML =
         '<div class="quiz-feedback-box ' + (isCorrect ? "" : "is-incorrect") + '">' +
         '<div class="quiz-verdict-row">' +
-        '<span style="flex-shrink:0;">' + reactMascot + "</span>" +
+        '<span class="quiz-mascot-big">' + reactMascot + "</span>" +
         '<div class="quiz-verdict ' + (isCorrect ? "is-ok" : "is-ng") + '">' +
         (isCorrect ? "⭕ 大正解！お見事ペン！" : "❌ おしい！正解は「" + currentQuestion.choices[currentQuestion.answer_index] + "」") +
         "</div>" +

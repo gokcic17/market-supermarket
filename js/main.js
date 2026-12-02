@@ -1,14 +1,26 @@
 /**
  * main.js
- * アプリケーション初期化・データロード・タブ切替・市況ちゃんコメント制御
+ * アプリケーション初期化・500品目サマリロード・9専門館切替＆スワイプ制御・乖離検証ステータス表示
  */
 
 (function () {
   "use strict";
 
+  const HALL_ORDER = [
+    "main_35",
+    "hall_commodities",
+    "hall_global_macro",
+    "hall_materials",
+    "hall_logistics_energy",
+    "hall_finance_re",
+    "hall_tech_auto",
+    "hall_food_life",
+    "hall_prime_complement"
+  ];
+
   const appState = {
     viewTab: "map",
-    store: "supermarket",
+    hall: "main_35",
     floor: "all",
     timeframe: "1d",
     currency: "jpy",
@@ -17,19 +29,19 @@
     listSearch: ""
   };
 
-  let marketData = null;
+  let marketSummaryData = null;
   let quizMasterData = null;
 
-  async function loadMarketData() {
+  async function loadMarketSummaryData() {
     try {
-      const response = await fetch("data/market.json", { cache: "no-store" });
+      const response = await fetch("data/market_summary.json", { cache: "no-store" });
       if (!response.ok) throw new Error("HTTP " + response.status);
       const json = await response.json();
       if (json && Array.isArray(json.items)) return json;
-      throw new Error("Invalid market.json");
+      throw new Error("Invalid market_summary.json");
     } catch (err) {
-      if (window.MARKET_DATA && Array.isArray(window.MARKET_DATA.items)) {
-        return window.MARKET_DATA;
+      if (window.MARKET_SUMMARY_DATA && Array.isArray(window.MARKET_SUMMARY_DATA.items)) {
+        return window.MARKET_SUMMARY_DATA;
       }
       throw err;
     }
@@ -51,7 +63,11 @@
     if (!svgBox || !textBox || !Array.isArray(items) || items.length === 0) return;
 
     const tf = appState.timeframe;
-    const sorted = items.slice().sort(function (a, b) {
+    const cleanItems = items.filter(function (it) {
+      return !(it.checks && (it.checks.is_stale || it.checks.is_spike));
+    });
+    const pool = cleanItems.length > 0 ? cleanItems : items;
+    const sorted = pool.slice().sort(function (a, b) {
       return Math.abs((b.change_pct && b.change_pct[tf]) || 0) - Math.abs((a.change_pct && a.change_pct[tf]) || 0);
     });
     const topMover = sorted[0];
@@ -59,7 +75,7 @@
     const sign = pct > 0 ? "+" : "";
 
     let mood = "greet";
-    let msg = "全35品目が勢揃い！気になる棚をタップして図鑑を見てねペン♪";
+    let msg = "全500品目を9専門館に陳列中！左右スワイプでも移動できるペン♪";
 
     if (pct >= 2.0) {
       mood = "shock";
@@ -69,7 +85,7 @@
       msg = "大特価！「" + topMover.short_name + "」が " + pct.toFixed(2) + "% お買い得水準だペン！";
     } else {
       mood = "greet";
-      msg = "注目は「" + topMover.short_name + "（" + sign + pct.toFixed(2) + "%）」！配置で覚えようペン♪";
+      msg = "注目は「" + topMover.short_name + "（" + sign + pct.toFixed(2) + "%）」！図鑑もスワイプでめくれるペン♪";
     }
 
     if (window.ShikyoMascot) {
@@ -81,11 +97,18 @@
   function updateHeaderMeta(meta, items) {
     const updatedAtEl = document.getElementById("meta-updated-at");
     const usdjpyEl = document.getElementById("meta-usdjpy");
+    const healthEl = document.getElementById("meta-health-text");
     const statusPill = document.getElementById("market-status-pill");
     const statusText = document.getElementById("market-status-text");
 
     if (updatedAtEl && meta.updated_at) updatedAtEl.textContent = meta.updated_at;
     if (usdjpyEl && meta.usdjpy_latest) usdjpyEl.textContent = Number(meta.usdjpy_latest).toFixed(2) + " 円/ドル";
+
+    if (healthEl && meta.health) {
+      healthEl.textContent =
+        "正常 " + (meta.success_count || items.length) + "/" + (meta.total_items || items.length) +
+        "（為替逆転 " + (meta.health.fx_inverted_count || 0) + "件）";
+    }
 
     const anyClosed = Array.isArray(items) && items.some(function (it) { return it.is_market_closed; });
     const modeLabel = meta.mode === "sample" ? "【サンプル営業中】" : "";
@@ -113,26 +136,73 @@
     const listPanel = document.getElementById("view-panel-list");
     if (mapPanel) mapPanel.hidden = (tabId !== "map");
     if (listPanel) listPanel.hidden = (tabId !== "list");
-  }
-
-  function switchStore(storeId) {
-    appState.store = storeId;
-    document.querySelectorAll(".store-tab").forEach(function (b) {
-      const isActive = b.getAttribute("data-store") === storeId;
-      b.classList.toggle("active", isActive);
-      b.setAttribute("aria-selected", String(isActive));
-    });
     refreshView();
   }
 
+  function switchHall(hallId) {
+    if (HALL_ORDER.indexOf(hallId) === -1) return;
+    appState.hall = hallId;
+
+    let activeBtn = null;
+    document.querySelectorAll(".hall-tab").forEach(function (b) {
+      const isActive = b.getAttribute("data-hall") === hallId;
+      b.classList.toggle("active", isActive);
+      b.setAttribute("aria-selected", String(isActive));
+      if (isActive) activeBtn = b;
+    });
+
+    if (activeBtn && activeBtn.scrollIntoView) {
+      activeBtn.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+    }
+
+    refreshView();
+  }
+
+  function stepHall(delta) {
+    const idx = HALL_ORDER.indexOf(appState.hall);
+    const nextIdx = (idx + delta + HALL_ORDER.length) % HALL_ORDER.length;
+    switchHall(HALL_ORDER[nextIdx]);
+  }
+
   function refreshView() {
-    if (!marketData || !Array.isArray(marketData.items)) return;
-    window.FloorMapRenderer.renderAll(marketData.items, appState);
-    updateMascotCommentary(marketData.items);
+    if (!marketSummaryData || !Array.isArray(marketSummaryData.items)) return;
+    window.FloorMapRenderer.renderAll(
+      marketSummaryData.items,
+      marketSummaryData.dynamic_proxies || {},
+      appState
+    );
+    updateMascotCommentary(marketSummaryData.items);
+  }
+
+  function bindMapSwipeGesture() {
+    const mapZone = document.getElementById("store-blueprint");
+    if (!mapZone) return;
+
+    let startX = 0;
+    let startY = 0;
+
+    mapZone.addEventListener("touchstart", function (e) {
+      if (!e.touches || e.touches.length !== 1) return;
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+    }, { passive: true });
+
+    mapZone.addEventListener("touchend", function (e) {
+      if (!e.changedTouches || e.changedTouches.length !== 1) return;
+      const dx = e.changedTouches[0].clientX - startX;
+      const dy = e.changedTouches[0].clientY - startY;
+      // 縦スクロール誤爆を防ぐため、横移動量が縦移動量の1.4倍以上かつ60px以上のときのみ隣館へ移動
+      if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        if (dx < 0) {
+          stepHall(1);  // 左スワイプで次の館へ
+        } else {
+          stepHall(-1); // 右スワイプで前の館へ
+        }
+      }
+    }, { passive: true });
   }
 
   function bindControls() {
-    // ビュー切替タブ（店内フロアマップ ⇄ 全35品目リスト）
     document.querySelectorAll(".view-tab-btn").forEach(function (btn) {
       btn.addEventListener("click", function () {
         const tabId = btn.getAttribute("data-view-tab");
@@ -140,15 +210,18 @@
       });
     });
 
-    // 店舗切替タブ
-    document.querySelectorAll(".store-tab").forEach(function (btn) {
+    document.querySelectorAll(".hall-tab").forEach(function (btn) {
       btn.addEventListener("click", function () {
-        const store = btn.getAttribute("data-store");
-        if (store) switchStore(store);
+        const hall = btn.getAttribute("data-hall");
+        if (hall) switchHall(hall);
       });
     });
 
-    // フロア切替
+    const prevHallBtn = document.getElementById("prev-hall-btn");
+    const nextHallBtn = document.getElementById("next-hall-btn");
+    if (prevHallBtn) prevHallBtn.addEventListener("click", function () { stepHall(-1); });
+    if (nextHallBtn) nextHallBtn.addEventListener("click", function () { stepHall(1); });
+
     document.querySelectorAll("[data-floor]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         appState.floor = btn.getAttribute("data-floor") || "all";
@@ -159,7 +232,6 @@
       });
     });
 
-    // 時間軸切替
     document.querySelectorAll("[data-timeframe]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         appState.timeframe = btn.getAttribute("data-timeframe") || "1d";
@@ -170,7 +242,6 @@
       });
     });
 
-    // 通貨表示切替
     document.querySelectorAll("[data-currency]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         appState.currency = btn.getAttribute("data-currency") || "jpy";
@@ -181,7 +252,6 @@
       });
     });
 
-    // 全品目リスト範囲切替
     document.querySelectorAll("[data-list-scope]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         appState.listScope = btn.getAttribute("data-list-scope") || "all";
@@ -192,7 +262,6 @@
       });
     });
 
-    // 全品目リスト騰落フィルタ
     document.querySelectorAll("[data-list-filter]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         appState.listFilter = btn.getAttribute("data-list-filter") || "all";
@@ -203,7 +272,6 @@
       });
     });
 
-    // 全品目リスト検索
     const searchInput = document.getElementById("catalog-search");
     if (searchInput) {
       searchInput.addEventListener("input", function () {
@@ -212,11 +280,17 @@
       });
     }
 
-    // 見取り図セル・目録行・レジ横クイズボタンクリック（イベント委譲）
     document.addEventListener("click", function (e) {
       if (e.target.closest("#jump-to-quiz-btn")) {
         const quizEl = document.getElementById("quiz-section");
         if (quizEl) quizEl.scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
+      }
+
+      const jumpHallBtn = e.target.closest("[data-jump-hall]");
+      if (jumpHallBtn) {
+        const targetHall = jumpHallBtn.getAttribute("data-jump-hall");
+        if (targetHall) switchHall(targetHall);
         return;
       }
 
@@ -226,6 +300,8 @@
         if (itemId) window.DetailModal.open(itemId, appState.currency, false);
       }
     });
+
+    bindMapSwipeGesture();
   }
 
   async function init() {
@@ -233,15 +309,18 @@
     bindControls();
 
     try {
-      const results = await Promise.all([loadMarketData(), loadQuizMasterData()]);
-      marketData = results[0];
+      const results = await Promise.all([loadMarketSummaryData(), loadQuizMasterData()]);
+      marketSummaryData = results[0];
       quizMasterData = results[1];
 
-      window.DetailModal.setItemsCatalog(marketData.items);
-      updateHeaderMeta(marketData.meta || {}, marketData.items);
+      window.DetailModal.setCatalogData(
+        marketSummaryData.items,
+        marketSummaryData.dynamic_proxies || {}
+      );
+      updateHeaderMeta(marketSummaryData.meta || {}, marketSummaryData.items);
 
       if (window.QuizEngine) {
-        window.QuizEngine.init(quizMasterData, marketData.items);
+        window.QuizEngine.init(quizMasterData, marketSummaryData.items);
       }
 
       refreshView();
@@ -249,7 +328,7 @@
       console.error("データ読み込みエラー:", err);
       const bp = document.getElementById("store-blueprint");
       if (bp) {
-        bp.innerHTML = '<div style="padding:24px;text-align:center;color:#B91C1C;font-weight:800;">データの読み込みに失敗しました。data/market.json または data/market_data.js の配置を確認してください。</div>';
+        bp.innerHTML = '<div style="padding:24px;text-align:center;color:#B91C1C;font-weight:800;">データの読み込みに失敗しました。data/market_summary.json または data/market_summary_data.js の配置を確認してください。</div>';
       }
     }
   }

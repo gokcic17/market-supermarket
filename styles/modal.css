@@ -1,5 +1,5 @@
 /* ==========================================================================
-   modal.css: 詳細図鑑モーダル（推移グラフ・上昇/下落要因・利害関係・歴史・Wikipedia）
+   modal.css: 詳細図鑑モーダル（前後品目スワイプ・大きめ市況ちゃん・上昇/下落要因・歴史）
    ========================================================================== */
 
 .modal-backdrop {
@@ -14,9 +14,7 @@
   padding: 14px;
 }
 
-.modal-backdrop[hidden] {
-  display: none;
-}
+.modal-backdrop[hidden] { display: none; }
 
 .modal-dialog {
   width: 100%;
@@ -39,41 +37,53 @@
 
 .modal-top-bar {
   background: #F4EFE6;
-  padding: 10px 14px;
-  border-bottom: 2.5px solid var(--border-dark);
+  padding: 8px 12px;
+  border-bottom: 2px solid var(--border-dark);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
 }
 
 .modal-nav-left {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 5px;
+  min-width: 0;
 }
+
+.modal-step-btn {
+  background: #FFFFFF;
+  border: 1.8px solid var(--border-dark);
+  border-radius: var(--radius-pill);
+  padding: 3px 10px;
+  font-size: 0.74rem;
+  font-weight: 900;
+  color: var(--text-main);
+}
+
+.modal-step-btn:hover { background: var(--pop-yellow); }
 
 .modal-back-btn {
   background: var(--pop-yellow);
   border: 2px solid var(--border-dark);
   border-radius: var(--radius-pill);
-  padding: 4px 11px;
-  font-size: 0.76rem;
+  padding: 3px 10px;
+  font-size: 0.74rem;
   font-weight: 900;
-  box-shadow: 1.5px 2px 0 var(--border-dark);
 }
 
 .modal-breadcrumbs {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-weight: 800;
 }
 
 .crumb-tag {
-  padding: 2px 8px;
+  padding: 2px 7px;
   border-radius: 6px;
   background: #FFFFFF;
   border: 1.5px solid var(--border-light);
@@ -81,8 +91,8 @@
 }
 
 .modal-close-btn {
-  width: 34px;
-  height: 34px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
   background: #FFFFFF;
   border: 2px solid var(--border-dark);
@@ -92,6 +102,16 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+}
+
+.modal-swipe-banner {
+  background: #FFFBEB;
+  border-bottom: 1.5px dashed #D6CFC0;
+  text-align: center;
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: #92400E;
+  padding: 3px 8px;
 }
 
 .modal-scroll-area {
@@ -127,11 +147,7 @@
   color: var(--text-sub);
 }
 
-.modal-importance {
-  font-size: 0.82rem;
-  color: #D97706;
-  font-weight: 800;
-}
+.modal-importance { font-size: 0.82rem; color: #D97706; font-weight: 800; }
 
 .modal-wiki-link {
   display: inline-flex;
@@ -147,33 +163,68 @@
   text-decoration: none;
 }
 
-.modal-wiki-link:hover {
-  background: #DBEAFE;
-}
+.modal-wiki-link:hover { background: #DBEAFE; }
 
 .modal-item-name {
-  margin: 0 0 4px;
-  font-size: 1.36rem;
+  margin: 0 0 6px;
+  font-size: 1.34rem;
   font-weight: 900;
 }
 
+/* モーダル内の市況ちゃん（68pxで存在感アップ） */
 .modal-mascot-note {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   background: #FFF7ED;
-  border: 1.5px solid #FDBA74;
+  border: 2px solid #FDBA74;
   border-radius: var(--radius-md);
-  padding: 4px 10px;
+  padding: 6px 12px;
   margin-top: 4px;
 }
 
+.modal-mascot-big {
+  flex-shrink: 0;
+  filter: drop-shadow(1.5px 2px 0 rgba(45, 42, 50, 0.25));
+}
+
+.modal-mascot-text-wrap { min-width: 0; flex: 1 1 auto; }
+
 .modal-pop-comment {
   margin: 0;
-  font-size: 0.82rem;
-  font-weight: 800;
+  font-size: 0.84rem;
+  font-weight: 900;
   color: #9A3412;
 }
+
+.modal-check-notes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.check-note-pill {
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 1px 7px;
+  border-radius: 6px;
+  background: #FEF3C7;
+  border: 1px solid #D97706;
+  color: #78350F;
+}
+
+.modal-proxy-box {
+  background: #EEF2FF;
+  border: 2px solid #4F46E5;
+  border-radius: var(--radius-md);
+  padding: 8px 12px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: #312E81;
+}
+
+.modal-proxy-box[hidden] { display: none; }
 
 .pop-seal {
   display: inline-block;
@@ -192,7 +243,6 @@
 .pop-seal.seal-rising { background: #FED7AA; color: #9A3412; }
 .pop-seal.seal-normal { background: #F3F4F6; color: #4B5563; box-shadow: none; }
 
-/* 価格＆4期間騰落 */
 .modal-price-panel {
   background: #FFFFFF;
   border: 2px solid var(--border-dark);
@@ -219,17 +269,8 @@
   color: var(--text-sub);
 }
 
-.modal-price-jpy {
-  font-size: 1.78rem;
-  font-weight: 900;
-  font-variant-numeric: tabular-nums;
-}
-
-.modal-price-raw {
-  font-size: 0.84rem;
-  font-weight: 700;
-  color: var(--text-sub);
-}
+.modal-price-jpy { font-size: 1.78rem; font-weight: 900; font-variant-numeric: tabular-nums; }
+.modal-price-raw { font-size: 0.84rem; font-weight: 700; color: var(--text-sub); }
 
 .modal-changes-grid {
   display: grid;
@@ -245,19 +286,8 @@
   text-align: center;
 }
 
-.period-change-label {
-  display: block;
-  font-size: 0.7rem;
-  font-weight: 700;
-  color: var(--text-sub);
-}
-
-.period-change-val {
-  font-size: 0.94rem;
-  font-weight: 900;
-  font-variant-numeric: tabular-nums;
-}
-
+.period-change-label { display: block; font-size: 0.7rem; font-weight: 700; color: var(--text-sub); }
+.period-change-val { font-size: 0.94rem; font-weight: 900; font-variant-numeric: tabular-nums; }
 .period-change-val.is-up { color: #E11D48; }
 .period-change-val.is-down { color: #0284C7; }
 .period-change-val.is-flat { color: var(--text-sub); }
@@ -296,7 +326,6 @@
   transform: translate(-50%, -50%);
 }
 
-/* SVGグラフ */
 .modal-chart-section {
   background: #FFFFFF;
   border: 2px solid var(--border-dark);
@@ -313,21 +342,9 @@
   margin-bottom: 8px;
 }
 
-.section-subtitle {
-  margin: 0 0 8px;
-  font-size: 0.94rem;
-  font-weight: 900;
-}
-
-.chart-toolbar .section-subtitle {
-  margin-bottom: 0;
-}
-
-.chart-controls {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-}
+.section-subtitle { margin: 0 0 8px; font-size: 0.94rem; font-weight: 900; }
+.chart-toolbar .section-subtitle { margin-bottom: 0; }
+.chart-controls { display: flex; flex-wrap: wrap; gap: 5px; }
 
 .chart-period-tabs {
   display: inline-flex;
@@ -346,10 +363,7 @@
   color: var(--text-sub);
 }
 
-.chart-tab-btn.active {
-  background: var(--border-dark);
-  color: #FFFFFF;
-}
+.chart-tab-btn.active { background: var(--border-dark); color: #FFFFFF; }
 
 .chart-toggle-btn {
   border: 1.5px solid var(--border-light);
@@ -377,11 +391,7 @@
   overflow: hidden;
 }
 
-.svg-chart-container svg {
-  display: block;
-  width: 100%;
-  height: auto;
-}
+.svg-chart-container svg { display: block; width: 100%; height: auto; }
 
 .chart-tooltip {
   position: absolute;
@@ -397,7 +407,6 @@
   transform: translate(-50%, -110%);
 }
 
-/* 基本解説2カラム */
 .modal-edu-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -412,20 +421,9 @@
 
 .edu-summary { background: #F0F9FF; }
 .edu-importance { background: #FFFBEB; }
+.edu-card-header { font-size: 0.84rem; font-weight: 900; margin-bottom: 5px; }
+.edu-card p { margin: 0; font-size: 0.84rem; line-height: 1.65; }
 
-.edu-card-header {
-  font-size: 0.84rem;
-  font-weight: 900;
-  margin-bottom: 5px;
-}
-
-.edu-card p {
-  margin: 0;
-  font-size: 0.84rem;
-  line-height: 1.65;
-}
-
-/* 一般的な上昇要因・下落要因の2カラム */
 .modal-drivers-box {
   background: #FFFFFF;
   border: 2px solid var(--border-dark);
@@ -445,26 +443,15 @@
   padding: 10px 12px;
 }
 
-.factor-up-col {
-  background: #FFF5F5;
-  border-color: #FDA4AF;
-}
-
-.factor-down-col {
-  background: #F0F9FF;
-  border-color: #7DD3FC;
-}
+.factor-up-col { background: #FFF5F5; border-color: #FDA4AF; }
+.factor-down-col { background: #F0F9FF; border-color: #7DD3FC; }
 
 .factor-col.is-active-direction {
   border-width: 2.5px;
   box-shadow: 2px 2px 0 rgba(45, 42, 50, 0.75);
 }
 
-.factor-col-title {
-  font-size: 0.82rem;
-  font-weight: 900;
-  margin-bottom: 6px;
-}
+.factor-col-title { font-size: 0.82rem; font-weight: 900; margin-bottom: 6px; }
 
 .drivers-list {
   margin: 0;
@@ -476,7 +463,6 @@
   line-height: 1.55;
 }
 
-/* 利害関係 */
 .modal-stakeholders-section {
   background: #FFFFFF;
   border: 2px solid var(--border-dark);
@@ -501,19 +487,8 @@
 
 .stake-up { background: #FFF1F2; border-color: #F43F5E; }
 .stake-down { background: #ECFEFF; border-color: #06B6D4; }
-
-.stake-card-title {
-  font-size: 0.84rem;
-  font-weight: 900;
-  padding-bottom: 5px;
-  border-bottom: 1.5px dashed rgba(45, 42, 50, 0.25);
-}
-
-.stake-row {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
+.stake-card-title { font-size: 0.84rem; font-weight: 900; padding-bottom: 5px; border-bottom: 1.5px dashed rgba(45, 42, 50, 0.25); }
+.stake-row { display: flex; flex-direction: column; gap: 2px; }
 
 .stake-emoji {
   display: inline-block;
@@ -526,14 +501,8 @@
 
 .stake-emoji.happy { background: #DCFCE7; color: #166534; }
 .stake-emoji.sad { background: #FEE2E2; color: #991B1B; }
+.stake-row p { margin: 2px 0 0; font-size: 0.82rem; line-height: 1.55; }
 
-.stake-row p {
-  margin: 2px 0 0;
-  font-size: 0.82rem;
-  line-height: 1.55;
-}
-
-/* 歴史ストーリー */
 .modal-history-box {
   background: #FAF6EE;
   border: 2px solid var(--border-dark);
@@ -541,13 +510,8 @@
   padding: 12px 14px;
 }
 
-.modal-history-box p {
-  margin: 0;
-  font-size: 0.84rem;
-  line-height: 1.7;
-}
+.modal-history-box p { margin: 0; font-size: 0.84rem; line-height: 1.7; }
 
-/* 波及マップ */
 .modal-ripple-section {
   background: #F4EFE6;
   border: 2px solid var(--border-dark);
@@ -564,23 +528,9 @@
   margin-bottom: 8px;
 }
 
-.ripple-header h3 {
-  margin: 0;
-  font-size: 0.9rem;
-  font-weight: 900;
-}
-
-.ripple-hint {
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: var(--text-sub);
-}
-
-.modal-ripple-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-}
+.ripple-header h3 { margin: 0; font-size: 0.9rem; font-weight: 900; }
+.ripple-hint { font-size: 0.72rem; font-weight: 700; color: var(--text-sub); }
+.modal-ripple-list { display: flex; flex-wrap: wrap; gap: 7px; }
 
 .ripple-link-btn {
   display: inline-flex;
@@ -595,48 +545,24 @@
   box-shadow: 2px 2px 0 var(--border-dark);
 }
 
-.ripple-link-btn:hover {
-  background: var(--pop-yellow);
-}
-
-.ripple-floor-pill {
-  font-size: 0.64rem;
-  padding: 1px 5px;
-  border-radius: 4px;
-  background: #EAE5D9;
-}
-
-.ripple-change-tag {
-  font-size: 0.72rem;
-  font-weight: 900;
-  padding: 1px 6px;
-  border-radius: var(--radius-pill);
-}
-
+.ripple-link-btn:hover { background: var(--pop-yellow); }
+.ripple-floor-pill { font-size: 0.64rem; padding: 1px 5px; border-radius: 4px; background: #EAE5D9; }
+.ripple-change-tag { font-size: 0.72rem; font-weight: 900; padding: 1px 6px; border-radius: var(--radius-pill); }
 .ripple-change-tag.is-up { background: #FFE4E6; color: #BE123C; }
 .ripple-change-tag.is-down { background: #CFFAFE; color: #0369A1; }
 .ripple-change-tag.is-flat { background: #F3F4F6; color: #4B5563; }
 
 @media (max-width: 680px) {
-  .modal-backdrop {
-    align-items: flex-end;
-    padding: 0;
-  }
+  .modal-backdrop { align-items: flex-end; padding: 0; }
   .modal-dialog {
-    max-height: 90vh;
+    max-height: 91vh;
     border-bottom-left-radius: 0;
     border-bottom-right-radius: 0;
     border-bottom: none;
   }
-  .modal-changes-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+  .modal-changes-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .modal-edu-grid,
   .factors-split-grid,
-  .stakeholders-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .modal-item-name {
-    font-size: 1.2rem;
-  }
+  .stakeholders-grid { grid-template-columns: minmax(0, 1fr); }
+  .modal-item-name { font-size: 1.18rem; }
 }
