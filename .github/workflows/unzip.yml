@@ -1,8 +1,10 @@
 name: Unzip uploaded archive
 on:
+  workflow_dispatch:
   push:
     paths:
       - '**.zip'
+      - '**.ZIP'
 
 jobs:
   unzip:
@@ -13,7 +15,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Extract and remove zip
         run: |
-          find . -name "*.zip" | while read z; do
+          find . -iname "*.zip" | while read z; do
             dir=$(dirname "$z")
             unzip -o -O cp932 "$z" -d "$dir" || unzip -o "$z" -d "$dir"
             rm "$z"
