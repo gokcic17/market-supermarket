@@ -1,16 +1,15 @@
 /* ==========================================================================
-   base.css: 全体配色・ヘッダー・市況ちゃんガイド・9専門館タブ・キーワード装飾
+   base.css: 全体配色・ヘッダー・市況ちゃんガイド・9専門館タブ・フラットUIアイコン
    ========================================================================== */
 
 :root {
-  --bg-page: #FFFDF7;
-  --bg-pattern: #F3EDE0;
+  --bg-page: #F6F7F9;
   --bg-card: #FFFFFF;
-  --text-main: #232129;
-  --text-sub: #575366;
-  --text-muted: #827D91;
+  --text-main: #1E293B;
+  --text-sub: #475569;
+  --text-muted: #64748B;
 
-  --theme-supermarket: #FF6B2B;
+  --theme-supermarket: #EA580C;
   --theme-materials: #2563EB;
   --theme-energy: #D97706;
   --theme-food: #16A34A;
@@ -26,27 +25,25 @@
   --up-mild-border: #F97316;
   --up-mild-text: #C2410C;
 
-  --down-strong-bg: #CFFAFE;
+  --down-strong-bg: #E0F2FE;
   --down-strong-border: #0284C7;
   --down-strong-text: #0369A1;
   --down-mild-bg: #DCFCE7;
   --down-mild-border: #16A34A;
   --down-mild-text: #15803D;
 
-  --flat-bg: #FAF8F3;
-  --flat-border: #CFC8B8;
-  --aisle-bg: #F3EFE4;
+  --flat-bg: #F8FAFC;
+  --flat-border: #CBD5E1;
+  --aisle-bg: #F1F5F9;
 
-  --pop-yellow: #FFD166;
-  --border-light: #E6E0D2;
-  --border-dark: #2D2A32;
+  --pop-yellow: #FEF08A;
+  --border-light: #E2E8F0;
+  --border-dark: #334155;
 
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
   --radius-pill: 999px;
-  --shadow-card: 0 3px 10px rgba(45, 42, 50, 0.06);
-  --shadow-pop: 2px 3px 0px rgba(45, 42, 50, 0.85);
 }
 
 *, *::before, *::after {
@@ -58,12 +55,11 @@ html, body {
   max-width: 100%;
   overflow-x: hidden;
   margin: 0;
-  font-family: "Hiragino Maru Gothic ProN", "Yu Gothic", "Meiryo", system-ui, -apple-system, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
   color: var(--text-main);
   background-color: var(--bg-page);
-  background-image: radial-gradient(var(--bg-pattern) 1.5px, transparent 1.5px);
-  background-size: 20px 20px;
   line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
 }
 
 button, input {
@@ -75,17 +71,38 @@ button {
   cursor: pointer;
 }
 
+/* フラットSVGアイコン共通（絵文字・立体装飾を統一フラット化） */
+.flat-ui-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+
+.flat-ui-icon svg {
+  width: 100%;
+  height: 100%;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 /* テキスト内の重要キーワード装飾 */
 .kw-term {
-  font-weight: 900;
-  color: #1E293B;
-  background: linear-gradient(transparent 58%, #FDE68A 58%);
-  padding: 0 2px;
-  border-radius: 2px;
+  font-weight: 800;
+  color: #0F172A;
+  background: #FEF9C3;
+  padding: 0 3px;
+  border-radius: 3px;
 }
 
 .kw-up {
-  font-weight: 900;
+  font-weight: 800;
   color: #BE123C;
   background: #FFE4E6;
   padding: 0 5px;
@@ -93,7 +110,7 @@ button {
 }
 
 .kw-down {
-  font-weight: 900;
+  font-weight: 800;
   color: #0369A1;
   background: #E0F2FE;
   padding: 0 5px;
@@ -111,10 +128,10 @@ button {
   border-radius: 4px;
 }
 
-/* ヘッダー */
+/* ヘッダー（フラットデザイン） */
 .store-header {
-  background: linear-gradient(135deg, #FF7B39 0%, #FFA630 100%);
-  border-bottom: 3px solid var(--border-dark);
+  background: #EA580C;
+  border-bottom: 2px solid var(--border-dark);
   position: relative;
   z-index: 20;
   width: 100%;
@@ -140,40 +157,38 @@ button {
   flex: 1 1 230px;
 }
 
-.brand-logo { flex-shrink: 0; }
+.brand-logo { flex-shrink: 0; display: flex; align-items: center; }
 .brand-text { min-width: 0; }
 
 .brand-tagline {
   display: inline-block;
-  background: var(--pop-yellow);
+  background: #FEF08A;
   color: var(--text-main);
   font-size: 0.68rem;
   font-weight: 800;
   padding: 1px 8px;
   border-radius: var(--radius-pill);
-  border: 1.5px solid var(--border-dark);
+  border: 1px solid var(--border-dark);
   margin-bottom: 2px;
 }
 
 .brand-title {
   margin: 0;
-  font-size: 1.3rem;
+  font-size: 1.26rem;
   font-weight: 900;
   color: #FFFFFF;
-  text-shadow: 2px 2px 0 var(--border-dark);
   line-height: 1.25;
 }
 
-/* 市況ちゃんガイドカード（ヘッダーはコンパクト維持） */
+/* 市況ちゃんガイドカード */
 .mascot-header-card {
   display: flex;
   align-items: center;
   gap: 8px;
-  background: #FFFDF7;
-  border: 2px solid var(--border-dark);
+  background: #FFFFFF;
+  border: 1.5px solid var(--border-dark);
   border-radius: var(--radius-md);
-  padding: 4px 10px 4px 6px;
-  box-shadow: var(--shadow-pop);
+  padding: 5px 10px 5px 7px;
   flex: 1 1 260px;
   min-width: 0;
   max-width: 100%;
@@ -184,19 +199,16 @@ button {
   display: flex;
   align-items: center;
   justify-content: center;
-  animation: penguinBob 2.6s ease-in-out infinite;
-}
-
-@keyframes penguinBob {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-2.5px); }
 }
 
 .mascot-speech { min-width: 0; flex: 1 1 auto; }
 
 .mascot-name-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   font-size: 0.66rem;
-  font-weight: 900;
+  font-weight: 800;
   color: #C2410C;
   margin-bottom: 1px;
 }
@@ -204,7 +216,7 @@ button {
 .mascot-speech-text {
   margin: 0;
   font-size: 0.75rem;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--text-main);
   line-height: 1.35;
   word-break: break-word;
@@ -215,10 +227,10 @@ button {
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
-  background: rgba(255, 255, 255, 0.96);
+  background: #FFFFFF;
   padding: 5px 10px;
   border-radius: var(--radius-md);
-  border: 2px solid var(--border-dark);
+  border: 1.5px solid var(--border-dark);
   max-width: 100%;
 }
 
@@ -254,12 +266,12 @@ button {
 }
 
 .metric-label { color: var(--text-sub); font-weight: 700; }
-.metric-value { font-weight: 900; font-variant-numeric: tabular-nums; }
+.metric-value { font-weight: 800; font-variant-numeric: tabular-nums; }
 
 /* コントロールデッキ */
 .control-deck {
-  background: #FFFDF7;
-  border-top: 2px solid var(--border-dark);
+  background: #FFFFFF;
+  border-top: 1.5px solid var(--border-dark);
   width: 100%;
 }
 
@@ -273,7 +285,7 @@ button {
   min-width: 0;
 }
 
-/* 9専門館タブ（横スクロール＋折り返し対応で全画面幅フィット） */
+/* 9専門館タブ */
 .hall-tabs-scroll {
   display: flex;
   flex-wrap: nowrap;
@@ -287,23 +299,27 @@ button {
 .hall-tab {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
   padding: 6px 11px;
-  background: #F4EFE6;
-  border: 2px solid var(--border-light);
+  background: #F1F5F9;
+  border: 1.5px solid var(--border-light);
   border-radius: var(--radius-md);
   font-size: 0.78rem;
   font-weight: 800;
   color: var(--text-sub);
   white-space: nowrap;
   flex-shrink: 0;
-  transition: transform 0.1s ease;
+  transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+}
+
+.hall-tab:hover {
+  background: #E2E8F0;
+  color: var(--text-main);
 }
 
 .hall-tab.active {
   color: #FFFFFF;
   border-color: var(--border-dark);
-  box-shadow: var(--shadow-pop);
 }
 
 .hall-tab[data-hall="main_35"].active { background: var(--theme-supermarket); }
@@ -329,10 +345,10 @@ button {
   align-items: center;
   flex-wrap: wrap;
   gap: 2px;
-  background: #F4EFE6;
+  background: #F1F5F9;
   padding: 3px 5px;
   border-radius: var(--radius-md);
-  border: 1.5px solid var(--border-light);
+  border: 1px solid var(--border-light);
   max-width: 100%;
 }
 
@@ -380,19 +396,23 @@ button {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px;
-  background: #EFECE4;
-  padding: 5px;
+  background: #E2E8F0;
+  padding: 4px;
   border-radius: var(--radius-lg);
-  border: 2px solid var(--border-dark);
+  border: 1.5px solid var(--border-dark);
 }
 
 .view-tab-btn {
-  border: 2px solid transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1.5px solid transparent;
   background: transparent;
   border-radius: var(--radius-md);
   padding: 8px 10px;
   font-size: 0.84rem;
-  font-weight: 900;
+  font-weight: 800;
   color: var(--text-sub);
   min-width: 0;
   white-space: nowrap;
@@ -404,19 +424,18 @@ button {
   background: #FFFFFF;
   border-color: var(--border-dark);
   color: var(--text-main);
-  box-shadow: 1.5px 2px 0 var(--border-dark);
 }
 
 .store-footer {
   text-align: center;
   padding: 14px 12px;
-  border-top: 2px dashed var(--border-light);
+  border-top: 1px solid var(--border-light);
   color: var(--text-muted);
   font-size: 0.76rem;
 }
 
 @media (max-width: 600px) {
-  .brand-title { font-size: 1.12rem; }
+  .brand-title { font-size: 1.1rem; }
   .view-tab-btn { font-size: 0.74rem; padding: 7px 6px; }
   .seg-btn { padding: 3px 7px; font-size: 0.72rem; }
 }

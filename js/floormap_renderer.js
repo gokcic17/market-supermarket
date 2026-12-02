@@ -1,7 +1,7 @@
 /**
  * floormap_renderer.js
- * 1) 本館・中核35（空間記憶用の伝統スーパー平面レイアウト）と8つの専門館（館ごとに棚の並び・構成が変わるマルチゴンドラレイアウト）を描画
- * 2) 専門館では状況連動で自動選出された「本日の注目代表銘柄（ダイナミックプロキシ）」を理由付きで強調表示
+ * 1) 本館・中核35（伝統スーパー平面レイアウト）と8つの専門館（マルチゴンドラレイアウト）を描画
+ * 2) PC・スマホ両対応の専門館クイック移動バー＆館内直通ボタンを常設（details折り畳み廃止で操作確実化）
  * 3) 全500品目インデックスリストで全館横断検索・絞り込みを提供
  */
 
@@ -10,6 +10,8 @@ window.FloorMapRenderer = (function () {
 
   const HALL_CONFIG = {
     main_35: {
+      shortLabel: "本館・中核35",
+      icon: "store",
       badge: "本館・中核マクロ35",
       title: "スーパー本館 店内構造マップ（基準35品目）",
       desc: "空間記憶の基準となる固定配置です。奥の「為替・エネルギー」から左右の「金属・穀物」、中央の「日本市場」への波及を一望できます。",
@@ -17,6 +19,8 @@ window.FloorMapRenderer = (function () {
       proxyGroups: []
     },
     hall_commodities: {
+      shortLabel: "コモディティ館",
+      icon: "commodity",
       badge: "専門館①・48品目",
       title: "世界の資源・コモディティ館 フロア構成",
       desc: "地球上の一次産品（エネルギー・貴金属・産業金属・穀物油脂・嗜好品・畜産・世界資源メジャー）を川上分野別に陳列しています。",
@@ -24,6 +28,8 @@ window.FloorMapRenderer = (function () {
       proxyGroups: ["energy_proxy"]
     },
     hall_global_macro: {
+      shortLabel: "通貨・金利・指数館",
+      icon: "globe",
       badge: "専門館②・47品目",
       title: "世界通貨・金利・指数館 フロア構成",
       desc: "マネーの流れを測る主要・新興国通貨、米債利回り、米欧アジア株価指数、VIX恐怖指数、暗号資産の売り場です。",
@@ -31,6 +37,8 @@ window.FloorMapRenderer = (function () {
       proxyGroups: []
     },
     hall_materials: {
+      shortLabel: "建設・素材・インフラ館",
+      icon: "layers",
       badge: "専門館③・38品目",
       title: "建設・素材・インフラ館 フロア構成",
       desc: "1Fの金属・木材・燃料高が波及するゼネコン・サブコン・鉄鋼・電線・セメント・ガラス・化学・製紙の専門売り場です。",
@@ -38,6 +46,8 @@ window.FloorMapRenderer = (function () {
       proxyGroups: ["sec_construction", "sec_steel", "sec_nonferrous", "sec_cement", "sec_chemical"]
     },
     hall_logistics_energy: {
+      shortLabel: "運輸・物流・電力館",
+      icon: "bolt",
       badge: "専門館④・26品目",
       title: "運輸・物流・電力供給館 フロア構成",
       desc: "燃料コストと荷動きに直結する電力・都市ガス・石油元売・資源開発・海運・陸運宅配・鉄道・空運の専門売り場です。",
@@ -45,6 +55,8 @@ window.FloorMapRenderer = (function () {
       proxyGroups: ["sec_electric", "sec_oil", "sec_shipping"]
     },
     hall_finance_re: {
+      shortLabel: "金融・不動産・商社館",
+      icon: "bank",
       badge: "専門館⑤・29品目",
       title: "金融・不動産・商社館 フロア構成",
       desc: "金利上昇（利上げ）とインフレ・資源循環に敏感なメガバンク・地銀・損保生保・証券・総合不動産・J-REIT・総合商社の売り場です。",
@@ -52,6 +64,8 @@ window.FloorMapRenderer = (function () {
       proxyGroups: ["sec_bank", "sec_reit", "sec_trading"]
     },
     hall_tech_auto: {
+      shortLabel: "ハイテク・自動車・機械館",
+      icon: "cpu",
       badge: "専門館⑥・28品目",
       title: "ハイテク・自動車・機械館 フロア構成",
       desc: "為替（円安/円高）とAI・設備投資サイクルを映す半導体製造装置・電子部品・自動車・タイヤ・建機・FAロボットの売り場です。",
@@ -59,6 +73,8 @@ window.FloorMapRenderer = (function () {
       proxyGroups: ["sec_semi", "sec_auto", "sec_machinery"]
     },
     hall_food_life: {
+      shortLabel: "食料・消費・生活・医療館",
+      icon: "leaf",
       badge: "専門館⑦・32品目",
       title: "食料・消費・生活・医療館 フロア構成",
       desc: "穀物高・実質賃金・インバウンドが直撃する食品・飲料・水産・スーパー・百貨店・外食・通信IT・医薬品の売り場です。",
@@ -66,6 +82,8 @@ window.FloorMapRenderer = (function () {
       proxyGroups: ["sec_food"]
     },
     hall_prime_complement: {
+      shortLabel: "プライム主力・補完館",
+      icon: "building",
       badge: "専門館⑧・252品目",
       title: "プライム主力・中堅補完館（カテゴリ別棚）",
       desc: "各業種の2番手・3番手および世界主要銘柄を含む252品目をカテゴリ棚ごとに整理した大型フロアです。",
@@ -73,6 +91,10 @@ window.FloorMapRenderer = (function () {
       proxyGroups: []
     }
   };
+
+  function uiIcon(name) {
+    return window.ShikyoMascot ? window.ShikyoMascot.getUiIcon(name) : "";
+  }
 
   function evaluateTone(item, timeframe) {
     const pct = item.change_pct && item.change_pct[timeframe] !== undefined ? item.change_pct[timeframe] : 0;
@@ -91,10 +113,10 @@ window.FloorMapRenderer = (function () {
     const m = evaluateTone(item, state.timeframe);
     const sign = m.pct > 0 ? "+" : "";
     const pctCls = m.pct > 0.05 ? "is-up" : m.pct < -0.05 ? "is-down" : "is-flat";
-    const fxMark = item.checks && item.checks.fx_inverted ? "💱" : "";
+    const fxMark = item.checks && item.checks.fx_inverted ? "為替逆転 " : "";
     const sealHtml = m.seal && m.tone !== "normal"
       ? '<span class="cell-seal">' + fxMark + m.seal + "</span>"
-      : (fxMark ? '<span class="cell-seal">💱為替逆転</span>' : "");
+      : (fxMark ? '<span class="cell-seal">為替逆転</span>' : "");
 
     return (
       '<button type="button" class="map-cell tone-' + m.tone + '" data-item-id="' + item.id + '" title="' + item.name + '">' +
@@ -106,6 +128,24 @@ window.FloorMapRenderer = (function () {
       '<div class="cell-pct ' + pctCls + '">' + sign + m.pct.toFixed(2) + "%</div>" +
       "</button>"
     );
+  }
+
+  function renderQuickHallStrip(currentHallId) {
+    const strip = document.getElementById("hall-quick-strip");
+    if (!strip) return;
+
+    const buttonsHtml = Object.keys(HALL_CONFIG).map(function (hid) {
+      const cfg = HALL_CONFIG[hid];
+      const isCur = hid === currentHallId;
+      return (
+        '<button type="button" class="quick-hall-btn' + (isCur ? " is-current" : "") + '" data-jump-hall="' + hid + '">' +
+        '<span class="flat-ui-icon">' + uiIcon(cfg.icon) + "</span>" +
+        "<span>" + cfg.shortLabel + "</span>" +
+        "</button>"
+      );
+    }).join("");
+
+    strip.innerHTML = '<span class="quick-strip-label">売り場直通:</span>' + buttonsHtml;
   }
 
   function renderProxyBanner(dynamicProxies, hallId) {
@@ -125,8 +165,8 @@ window.FloorMapRenderer = (function () {
       return (
         '<button type="button" class="proxy-auto-card" data-item-id="' + entry.selected_id + '">' +
         '<div class="proxy-auto-top">' +
-        '<span class="proxy-auto-badge">🏅 自動選出代表</span>' +
-        '<span style="font-size:0.66rem;font-family:monospace;color:#6B7280;">' + entry.ticker + "</span>" +
+        '<span class="proxy-auto-badge">自動選出代表</span>' +
+        '<span style="font-size:0.66rem;font-family:monospace;color:#64748B;">' + entry.ticker + "</span>" +
         "</div>" +
         '<div class="proxy-auto-name">' + entry.selected_short_name + "</div>" +
         '<div class="proxy-auto-reason">' + entry.reason + "</div>" +
@@ -142,7 +182,7 @@ window.FloorMapRenderer = (function () {
     banner.innerHTML =
       '<div class="proxy-spotlight-strip">' +
       '<div class="proxy-strip-header">' +
-      '<span>🧭 現在の経済状況を最もよく表す「自動選出代表銘柄」（タップで図鑑へ）</span>' +
+      '<span>現在の経済状況を最もよく表す「自動選出代表銘柄」（タップで図鑑へ）</span>' +
       '<span style="font-size:0.66rem;font-weight:700;">※ 中期トレンド・1年レンジ位置から自動判定</span>' +
       "</div>" +
       '<div class="proxy-cards-row">' + cards.join("") + "</div>" +
@@ -164,7 +204,7 @@ window.FloorMapRenderer = (function () {
     const northHtml = baseEnergyItems.length > 0
       ? '<div class="plan-zone-box">' +
         '<div class="zone-rationale-header">' +
-        '<span class="zone-rationale-title">⚡ 為替・エネルギー基幹棚（1F）</span>' +
+        '<span class="zone-rationale-title"><span class="flat-ui-icon">' + uiIcon("bolt") + '</span>為替・エネルギー基幹棚（1F）</span>' +
         '<span class="zone-rationale-reason">すべての輸入原価・電気・物流コストの土台</span>' +
         "</div>" +
         '<div class="plan-north-grid">' +
@@ -174,24 +214,24 @@ window.FloorMapRenderer = (function () {
 
     const leftHtml =
       '<div class="plan-side-wall">' +
-      '<div class="side-zone-caption">🧱 金属・建材棚<span class="side-zone-sub">景気・インフラ先行指標</span></div>' +
+      '<div class="side-zone-caption">金属・建材棚<span class="side-zone-sub">景気・インフラ先行指標</span></div>' +
       (metalMatItems.length > 0
         ? metalMatItems.map(function (it) { return createCellHtml(it, state); }).join("")
-        : '<div style="font-size:0.64rem;color:#9CA3AF;text-align:center;padding:8px 2px;">1F限定</div>') +
+        : '<div style="font-size:0.64rem;color:#94A3B8;text-align:center;padding:8px 2px;">1F限定</div>') +
       "</div>";
 
     const rightHtml =
       '<div class="plan-side-wall">' +
-      '<div class="side-zone-caption">🌾 穀物・食料棚<span class="side-zone-sub">食卓・飼料の川上原価</span></div>' +
+      '<div class="side-zone-caption">穀物・食料棚<span class="side-zone-sub">食卓・飼料の川上原価</span></div>' +
       (foodAgroItems.length > 0
         ? foodAgroItems.map(function (it) { return createCellHtml(it, state); }).join("")
-        : '<div style="font-size:0.64rem;color:#9CA3AF;text-align:center;padding:8px 2px;">1F限定</div>') +
+        : '<div style="font-size:0.64rem;color:#94A3B8;text-align:center;padding:8px 2px;">1F限定</div>') +
       "</div>";
 
     const islands = [
-      { title: "🏦 日本株・金利・商社島", reason: "日本経済全体の株価・金利・資源恩恵", list: jpMacroItems },
-      { title: "🏗️ 国内鉄鋼・建設・物流島", reason: "1F資材・燃料高の国内転嫁と荷動き", list: jpInfraItems },
-      { title: "🏭 電力・元売・食品・半導体島", reason: "暮らしのインフラとAI成長産業", list: jpLifeTechItems }
+      { title: "日本株・金利・商社島", reason: "日本経済全体の株価・金利・資源恩恵", list: jpMacroItems },
+      { title: "国内鉄鋼・建設・物流島", reason: "1F資材・燃料高の国内転嫁と荷動き", list: jpInfraItems },
+      { title: "電力・元売・食品・半導体島", reason: "暮らしのインフラとAI成長産業", list: jpLifeTechItems }
     ].filter(function (isl) { return isl.list.length > 0; });
 
     const islandsHtml = islands.length > 0
@@ -206,7 +246,7 @@ window.FloorMapRenderer = (function () {
           );
         }).join("") +
         "</div>"
-      : '<div style="font-size:0.74rem;color:#6B7280;text-align:center;padding:16px;">※ 2F日本市場の棚は「全フロア」または「2F」選択時に表示されます</div>';
+      : '<div style="font-size:0.74rem;color:#64748B;text-align:center;padding:16px;">※ 2F日本市場の棚は「全フロア」または「2F」選択時に表示されます</div>';
 
     return (
       northHtml +
@@ -224,10 +264,9 @@ window.FloorMapRenderer = (function () {
 
   function renderSpecialtyHallLayout(items, state) {
     if (items.length === 0) {
-      return '<div style="padding:24px;text-align:center;color:#6B7280;font-size:0.82rem;">選択中のフロア条件（1F/2F）に一致する品目がこの館にはありません。「全フロア」に切り替えてご覧ください。</div>';
+      return '<div style="padding:24px;text-align:center;color:#64748B;font-size:0.82rem;">選択中のフロア条件（1F/2F）に一致する品目がこの館にはありません。「全フロア」に切り替えてご覧ください。</div>';
     }
 
-    // Group items by category to create distinct multi-gondola shelves for each specialty hall
     const grouped = {};
     const order = [];
     items.forEach(function (it) {
@@ -246,7 +285,7 @@ window.FloorMapRenderer = (function () {
         return (
           '<div class="specialty-shelf-box">' +
           '<div class="zone-rationale-header">' +
-          '<span class="zone-rationale-title">📦 ' + cat + " 棚</span>" +
+          '<span class="zone-rationale-title"><span class="flat-ui-icon">' + uiIcon("box") + "</span>" + cat + " 棚</span>" +
           '<span class="zone-rationale-reason">' + list.length + "品目陳列</span>" +
           "</div>" +
           '<div class="specialty-shelf-items">' +
@@ -265,6 +304,7 @@ window.FloorMapRenderer = (function () {
     document.getElementById("floormap-heading").textContent = info.title;
     document.getElementById("map-store-desc").textContent = info.desc;
 
+    renderQuickHallStrip(state.hall);
     renderProxyBanner(dynamicProxies, state.hall);
 
     const blueprint = document.getElementById("store-blueprint");
@@ -276,7 +316,6 @@ window.FloorMapRenderer = (function () {
       return hallMatch && floorMatch;
     });
 
-    // Update modal's active sequence so swiping inside modal follows the current hall's items
     if (window.DetailModal && targetItems.length > 0) {
       window.DetailModal.setActiveSequence(targetItems.map(function (it) { return it.id; }));
     }
@@ -285,18 +324,24 @@ window.FloorMapRenderer = (function () {
       ? renderMain35ClassicLayout(targetItems, state)
       : renderSpecialtyHallLayout(targetItems, state);
 
-    const miniMascot = window.ShikyoMascot ? window.ShikyoMascot.getSvg("greet", 36) : "🐧";
+    const miniMascot = window.ShikyoMascot ? window.ShikyoMascot.getSvg("greet", 38) : "";
 
     const otherHallsBar =
-      '<details class="other-halls-details">' +
-      '<summary>🧭 他の専門館・全500品目売り場へ移動する（タップで展開）</summary>' +
+      '<div class="other-halls-box">' +
+      '<div class="other-halls-title"><span class="flat-ui-icon">' + uiIcon("compass") + "</span><span>他の専門館・全500品目売り場へ移動する</span></div>" +
       '<div class="other-halls-links">' +
       Object.keys(HALL_CONFIG).map(function (hid) {
         if (hid === state.hall) return "";
-        return '<button type="button" class="other-hall-jump-btn" data-jump-hall="' + hid + '">' + HALL_CONFIG[hid].badge + " へ移動</button>";
+        const cfg = HALL_CONFIG[hid];
+        return (
+          '<button type="button" class="other-hall-jump-btn" data-jump-hall="' + hid + '">' +
+          '<span class="flat-ui-icon">' + uiIcon(cfg.icon) + "</span>" +
+          "<span>" + cfg.badge + " へ移動</span>" +
+          "</button>"
+        );
       }).join("") +
       "</div>" +
-      "</details>";
+      "</div>";
 
     blueprint.innerHTML =
       '<div class="store-floorplan-outer">' +
@@ -306,11 +351,11 @@ window.FloorMapRenderer = (function () {
       '<div class="reg-cta-left">' +
       '<span style="flex-shrink:0;">' + miniMascot + "</span>" +
       "<div>" +
-      '<div class="reg-cta-title">🧾 レジ横コーナー｜市況ちゃんと経済ミニクイズ！</div>' +
+      '<div class="reg-cta-title">レジ横コーナー｜市況ちゃんと経済ミニクイズ！</div>' +
       '<div class="reg-cta-sub">相場チェックの仕上げに3択クイズに挑戦しよう</div>' +
       "</div>" +
       "</div>" +
-      '<span class="reg-cta-arrow">クイズへ移動 ↓</span>' +
+      '<span class="reg-cta-arrow">クイズへ移動</span>' +
       "</button>" +
       "</div>";
   }
@@ -354,7 +399,7 @@ window.FloorMapRenderer = (function () {
     }
 
     if (filtered.length === 0) {
-      container.innerHTML = '<div style="padding:20px;text-align:center;color:#6B7280;font-size:0.82rem;">該当する品目がありません</div>';
+      container.innerHTML = '<div style="padding:20px;text-align:center;color:#64748B;font-size:0.82rem;">該当する品目がありません</div>';
       return;
     }
 
@@ -367,7 +412,7 @@ window.FloorMapRenderer = (function () {
         ? window.SvgChart.formatNumber(it.price_raw) + " " + it.raw_unit_label
         : window.SvgChart.formatNumber(it.price_jpy) + " " + it.unit_label;
       const hallShort = (HALL_CONFIG[it.hall] && HALL_CONFIG[it.hall].badge.split("・")[0]) || "";
-      const fxTag = it.checks && it.checks.fx_inverted ? " 💱為替逆転" : "";
+      const fxTag = it.checks && it.checks.fx_inverted ? " [為替逆転]" : "";
 
       return (
         '<button type="button" class="catalog-row" data-item-id="' + it.id + '">' +

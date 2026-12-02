@@ -15,14 +15,13 @@
     <div class="store-header-inner">
       <div class="brand-area">
         <div class="brand-logo" aria-hidden="true">
-          <svg viewBox="0 0 64 64" width="44" height="44">
-            <rect x="6" y="24" width="52" height="34" rx="8" fill="#FFFDF7" stroke="#232129" stroke-width="3"/>
-            <path d="M4 24 L10 10 H54 L60 24 Z" fill="#FF5A36" stroke="#232129" stroke-width="3" stroke-linejoin="round"/>
-            <path d="M16 10 L14 24 H26 L27 10 Z" fill="#FFD166"/>
-            <path d="M37 10 L38 24 H50 L48 10 Z" fill="#FFD166"/>
-            <path d="M4 24 Q11 31 18 24 Q25 31 32 24 Q39 31 46 24 Q53 31 60 24" fill="none" stroke="#232129" stroke-width="3"/>
-            <polyline points="15,47 26,39 36,43 49,31" fill="none" stroke="#06B6D4" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-            <circle cx="49" cy="31" r="4" fill="#FF5A36" stroke="#232129" stroke-width="2"/>
+          <svg viewBox="0 0 64 64" width="42" height="42">
+            <rect x="6" y="24" width="52" height="34" rx="6" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.5"/>
+            <path d="M4 24 L10 10 H54 L60 24 Z" fill="#F97316" stroke="#1E293B" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M16 10 L14 24 H26 L27 10 Z" fill="#FDE68A"/>
+            <path d="M37 10 L38 24 H50 L48 10 Z" fill="#FDE68A"/>
+            <polyline points="15,47 26,39 36,43 49,31" fill="none" stroke="#0284C7" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="49" cy="31" r="3.5" fill="#EA580C"/>
           </svg>
         </div>
         <div class="brand-text">
@@ -31,11 +30,14 @@
         </div>
       </div>
 
-      <!-- 市況ちゃん案内吹き出し（ヘッダーはコンパクトサイズ維持） -->
+      <!-- 市況ちゃん案内吹き出し -->
       <div class="mascot-header-card" id="header-mascot-box">
         <div class="mascot-avatar-wrap" id="header-mascot-svg"></div>
         <div class="mascot-speech">
-          <div class="mascot-name-tag">🐧 案内店員 市況ちゃん</div>
+          <div class="mascot-name-tag">
+            <span class="flat-ui-icon" data-ui-icon="userCheck"></span>
+            <span>案内店員 市況ちゃん</span>
+          </div>
           <p class="mascot-speech-text" id="header-mascot-text">いらっしゃいませ！全500品目の売り場をチェック中ペン♪</p>
         </div>
       </div>
@@ -68,31 +70,31 @@
         <!-- 9つの集合（本館＋8専門館）横スクロール／スワイプ連動タブバー -->
         <div class="hall-tabs-scroll" id="hall-tabs-bar" role="tablist" aria-label="専門館・集合切替">
           <button type="button" class="hall-tab active" data-hall="main_35" role="tab" aria-selected="true">
-            <span>🛒</span><span>本館・中核35</span>
+            <span class="flat-ui-icon" data-ui-icon="store"></span><span>本館・中核35</span>
           </button>
           <button type="button" class="hall-tab" data-hall="hall_commodities" role="tab" aria-selected="false">
-            <span>🛢️</span><span>資源・コモディティ館</span>
+            <span class="flat-ui-icon" data-ui-icon="commodity"></span><span>資源・コモディティ館</span>
           </button>
           <button type="button" class="hall-tab" data-hall="hall_global_macro" role="tab" aria-selected="false">
-            <span>🌐</span><span>世界通貨・金利・指数館</span>
+            <span class="flat-ui-icon" data-ui-icon="globe"></span><span>世界通貨・金利・指数館</span>
           </button>
           <button type="button" class="hall-tab" data-hall="hall_materials" role="tab" aria-selected="false">
-            <span>🏗️</span><span>建設・素材・インフラ館</span>
+            <span class="flat-ui-icon" data-ui-icon="layers"></span><span>建設・素材・インフラ館</span>
           </button>
           <button type="button" class="hall-tab" data-hall="hall_logistics_energy" role="tab" aria-selected="false">
-            <span>⚡</span><span>運輸・物流・電力供給館</span>
+            <span class="flat-ui-icon" data-ui-icon="bolt"></span><span>運輸・物流・電力供給館</span>
           </button>
           <button type="button" class="hall-tab" data-hall="hall_finance_re" role="tab" aria-selected="false">
-            <span>🏦</span><span>金融・不動産・商社館</span>
+            <span class="flat-ui-icon" data-ui-icon="bank"></span><span>金融・不動産・商社館</span>
           </button>
           <button type="button" class="hall-tab" data-hall="hall_tech_auto" role="tab" aria-selected="false">
-            <span>🤖</span><span>ハイテク・自動車・機械館</span>
+            <span class="flat-ui-icon" data-ui-icon="cpu"></span><span>ハイテク・自動車・機械館</span>
           </button>
           <button type="button" class="hall-tab" data-hall="hall_food_life" role="tab" aria-selected="false">
-            <span>🌾</span><span>食料・消費・生活・医療館</span>
+            <span class="flat-ui-icon" data-ui-icon="leaf"></span><span>食料・消費・生活・医療館</span>
           </button>
           <button type="button" class="hall-tab" data-hall="hall_prime_complement" role="tab" aria-selected="false">
-            <span>🏢</span><span>プライム主力・補完館</span>
+            <span class="flat-ui-icon" data-ui-icon="building"></span><span>プライム主力・補完館</span>
           </button>
         </div>
 
@@ -128,10 +130,12 @@
     <!-- ビュー切替タブ（「店内フロアマップ」⇄「全500品目リスト」） -->
     <div class="view-switcher-bar" role="tablist" aria-label="表示モード切替">
       <button type="button" class="view-tab-btn active" data-view-tab="map" role="tab" aria-selected="true">
-        🗺️ 専門館フロアマップ（配置＆スワイプ切替）
+        <span class="flat-ui-icon" data-ui-icon="map"></span>
+        <span>専門館フロアマップ（配置＆スワイプ切替）</span>
       </button>
       <button type="button" class="view-tab-btn" data-view-tab="list" role="tab" aria-selected="false">
-        📋 全500品目インデックスリスト（横断検索・一覧）
+        <span class="flat-ui-icon" data-ui-icon="list"></span>
+        <span>全500品目インデックスリスト（横断検索・一覧）</span>
       </button>
     </div>
 
@@ -143,9 +147,15 @@
           <h2 id="floormap-heading" class="panel-title">スーパー本館 店内構造マップ</h2>
         </div>
         <div class="hall-swipe-nav">
-          <button type="button" class="hall-step-btn" id="prev-hall-btn" title="前の館へ">◀ 前の館</button>
-          <span class="swipe-hint-pill">👈 スワイプで隣の館へ 👉</span>
-          <button type="button" class="hall-step-btn" id="next-hall-btn" title="次の館へ">次の館 ▶</button>
+          <button type="button" class="hall-step-btn" id="prev-hall-btn" title="前の館へ">
+            <span class="flat-ui-icon" data-ui-icon="chevronLeft"></span><span>前の館</span>
+          </button>
+          <span class="swipe-hint-pill">
+            <span class="flat-ui-icon" data-ui-icon="swap"></span><span>左右スワイプ／ドラッグで隣館へ</span>
+          </span>
+          <button type="button" class="hall-step-btn" id="next-hall-btn" title="次の館へ">
+            <span>次の館</span><span class="flat-ui-icon" data-ui-icon="chevronRight"></span>
+          </button>
         </div>
       </div>
 
@@ -157,6 +167,21 @@
           <span class="leg-chip leg-flat">安定</span>
           <span class="leg-chip leg-up">値上がり</span>
           <span class="leg-chip leg-up-strong">高騰警報</span>
+        </div>
+      </div>
+
+      <!-- 専門館直通クイックバー（PC・スマホ両対応） -->
+      <div class="hall-quick-strip" id="hall-quick-strip" aria-label="専門館クイック移動"></div>
+
+      <!-- 市況ちゃん・フロア解説実況バー -->
+      <div class="hall-mascot-brief" id="hall-mascot-brief">
+        <div class="hall-mascot-avatar" id="hall-mascot-svg"></div>
+        <div class="hall-mascot-body">
+          <div class="hall-mascot-label">
+            <span>市況ちゃんの売り場ガイド</span>
+            <button type="button" class="mascot-tip-btn" id="next-mascot-tip-btn">別の豆知識を聞く</button>
+          </div>
+          <p class="hall-mascot-msg" id="hall-mascot-text">売り場の特徴と注目ポイントを案内するペン！</p>
         </div>
       </div>
 
@@ -182,12 +207,21 @@
       </div>
 
       <div class="catalog-tools">
-        <input type="search" id="catalog-search" class="catalog-search-input" placeholder="🔍 500品目から検索（例：銅、小麦、鹿島、フジクラ、NVIDIA、豪ドル、利回り）..." aria-label="全500品目リストを検索">
+        <div class="search-input-wrap">
+          <span class="flat-ui-icon search-icon-slot" data-ui-icon="search"></span>
+          <input type="search" id="catalog-search" class="catalog-search-input" placeholder="500品目から検索（例：銅、小麦、鹿島、フジクラ、NVIDIA、豪ドル、利回り）..." aria-label="全500品目リストを検索">
+        </div>
         <div class="catalog-filter-pills" role="group" aria-label="騰落・検証フィルタ">
           <button type="button" class="mini-filter active" data-list-filter="all">すべて</button>
-          <button type="button" class="mini-filter" data-list-filter="down">🏷️ 特売・値下がり</button>
-          <button type="button" class="mini-filter" data-list-filter="up">🔥 高騰・値上がり</button>
-          <button type="button" class="mini-filter" data-list-filter="fx_inv">💱 為替逆転あり</button>
+          <button type="button" class="mini-filter" data-list-filter="down">
+            <span class="flat-ui-icon" data-ui-icon="trendDown"></span><span>特売・値下がり</span>
+          </button>
+          <button type="button" class="mini-filter" data-list-filter="up">
+            <span class="flat-ui-icon" data-ui-icon="trendUp"></span><span>高騰・値上がり</span>
+          </button>
+          <button type="button" class="mini-filter" data-list-filter="fx_inv">
+            <span class="flat-ui-icon" data-ui-icon="swap"></span><span>為替逆転あり</span>
+          </button>
         </div>
       </div>
 
@@ -198,7 +232,9 @@
     <section class="quiz-panel" id="quiz-section" aria-labelledby="quiz-heading">
       <div class="panel-top-bar quiz-top-bar">
         <div class="panel-title-group">
-          <span class="quiz-badge">🎯 レジ横コーナー</span>
+          <span class="quiz-badge">
+            <span class="flat-ui-icon" data-ui-icon="quiz"></span><span>レジ横コーナー</span>
+          </span>
           <h2 id="quiz-heading" class="panel-title">市況ちゃんと挑戦！経済＆相場ミニクイズ</h2>
         </div>
       </div>
@@ -215,16 +251,25 @@
     <div class="modal-dialog" id="modal-swipe-surface">
       <div class="modal-top-bar">
         <div class="modal-nav-left">
-          <button type="button" class="modal-step-btn" id="modal-prev-item-btn" title="前の品目へ">◀ 前の品目</button>
-          <button type="button" class="modal-step-btn" id="modal-next-item-btn" title="次の品目へ">次の品目 ▶</button>
-          <button type="button" class="modal-back-btn" id="modal-back-btn" hidden>↩ 波及元に戻る</button>
+          <button type="button" class="modal-step-btn" id="modal-prev-item-btn" title="前の品目へ">
+            <span class="flat-ui-icon" data-ui-icon="chevronLeft"></span><span>前の品目</span>
+          </button>
+          <button type="button" class="modal-step-btn" id="modal-next-item-btn" title="次の品目へ">
+            <span>次の品目</span><span class="flat-ui-icon" data-ui-icon="chevronRight"></span>
+          </button>
+          <button type="button" class="modal-back-btn" id="modal-back-btn" hidden>
+            <span class="flat-ui-icon" data-ui-icon="undo"></span><span>波及元に戻る</span>
+          </button>
           <div class="modal-breadcrumbs" id="modal-breadcrumbs"></div>
         </div>
-        <button type="button" class="modal-close-btn" id="modal-close-btn" aria-label="閉じる">✕</button>
+        <button type="button" class="modal-close-btn" id="modal-close-btn" aria-label="閉じる">
+          <span class="flat-ui-icon" data-ui-icon="close"></span>
+        </button>
       </div>
 
       <div class="modal-swipe-banner">
-        <span>👈 画面を左右にスワイプすると隣り合う品目の図鑑へ切り替わります 👉</span>
+        <span class="flat-ui-icon" data-ui-icon="swap"></span>
+        <span>左右にスワイプ（PCはドラッグでも可）すると隣り合う品目の図鑑へ切り替わります</span>
       </div>
 
       <div class="modal-scroll-area" id="modal-scroll-area">
@@ -235,7 +280,7 @@
               <span class="modal-ticker" id="modal-ticker">--</span>
               <span class="modal-importance" id="modal-importance">★★★★★</span>
               <a class="modal-wiki-link" id="modal-wiki-link" href="#" target="_blank" rel="noopener noreferrer">
-                📖 Wikipediaで詳しく見る ↗
+                <span class="flat-ui-icon" data-ui-icon="book"></span><span>Wikipediaで詳しく見る</span>
               </a>
             </div>
             <h2 class="modal-item-name" id="modal-item-name">商品名</h2>
@@ -280,7 +325,9 @@
         <!-- 3. インラインSVG価格推移グラフ（ここはスワイプ除外でタッチ追従優先） -->
         <div class="modal-chart-section">
           <div class="chart-toolbar">
-            <h3 class="section-subtitle">📈 価格推移グラフ（365日オンデマンド履歴）</h3>
+            <h3 class="section-subtitle">
+              <span class="flat-ui-icon" data-ui-icon="chart"></span><span>価格推移グラフ（365日オンデマンド履歴）</span>
+            </h3>
             <div class="chart-controls">
               <div class="chart-period-tabs" role="group" aria-label="グラフ期間">
                 <button type="button" class="chart-tab-btn" data-chart-period="1m">1ヶ月</button>
@@ -302,25 +349,35 @@
         <!-- 4. 基本解説＆なぜ経済に大事か（キーワード装飾付き） -->
         <div class="modal-edu-grid">
           <div class="edu-card edu-summary">
-            <div class="edu-card-header">📦 この商品はどんなもの？</div>
+            <div class="edu-card-header">
+              <span class="flat-ui-icon" data-ui-icon="box"></span><span>この商品はどんなもの？</span>
+            </div>
             <p id="modal-summary-text">--</p>
           </div>
           <div class="edu-card edu-importance">
-            <div class="edu-card-header">💡 なぜ経済・暮らしに大事なの？</div>
+            <div class="edu-card-header">
+              <span class="flat-ui-icon" data-ui-icon="bulb"></span><span>なぜ経済・暮らしに大事なの？</span>
+            </div>
             <p id="modal-why-text">--</p>
           </div>
         </div>
 
         <!-- 5. 一般的な変動要因（値上がり要因 vs 値下がり要因） -->
         <div class="modal-drivers-box">
-          <h3 class="section-subtitle">⚙️ 一般的にどんなときに値が動く？（上昇要因・下落要因）</h3>
+          <h3 class="section-subtitle">
+            <span class="flat-ui-icon" data-ui-icon="sliders"></span><span>一般的にどんなときに値が動く？（上昇要因・下落要因）</span>
+          </h3>
           <div class="factors-split-grid">
             <div class="factor-col factor-up-col" id="modal-up-factor-box">
-              <div class="factor-col-title">📈 値上がり（高騰）しやすい一般的要因</div>
+              <div class="factor-col-title">
+                <span class="flat-ui-icon" data-ui-icon="trendUp"></span><span>値上がり（高騰）しやすい一般的要因</span>
+              </div>
               <ul class="drivers-list" id="modal-up-factors-list"></ul>
             </div>
             <div class="factor-col factor-down-col" id="modal-down-factor-box">
-              <div class="factor-col-title">📉 値下がり（特売）しやすい一般的要因</div>
+              <div class="factor-col-title">
+                <span class="flat-ui-icon" data-ui-icon="trendDown"></span><span>値下がり（特売）しやすい一般的要因</span>
+              </div>
               <ul class="drivers-list" id="modal-down-factors-list"></ul>
             </div>
           </div>
@@ -328,28 +385,30 @@
 
         <!-- 6. 利害関係マップ（誰が喜び、誰が困るのか） -->
         <div class="modal-stakeholders-section">
-          <h3 class="section-subtitle">⚖️ 価格が動くと誰が喜び、誰が困るのか？（利害関係）</h3>
+          <h3 class="section-subtitle">
+            <span class="flat-ui-icon" data-ui-icon="scale"></span><span>価格が動くと誰が喜び、誰が困るのか？（利害関係）</span>
+          </h3>
           <div class="stakeholders-grid">
             <div class="stake-card stake-up">
-              <div class="stake-card-title">🔥 値上がり（高騰）したとき</div>
+              <div class="stake-card-title">値上がり（高騰）したとき</div>
               <div class="stake-row">
-                <span class="stake-emoji happy">😊 嬉しい・得する</span>
+                <span class="stake-emoji happy">嬉しい・得する</span>
                 <p id="modal-up-happy">--</p>
               </div>
               <div class="stake-row">
-                <span class="stake-emoji sad">💦 悲しい・困る</span>
+                <span class="stake-emoji sad">悲しい・困る</span>
                 <p id="modal-up-sad">--</p>
               </div>
             </div>
 
             <div class="stake-card stake-down">
-              <div class="stake-card-title">🏷️ 値下がり（特売）したとき</div>
+              <div class="stake-card-title">値下がり（特売）したとき</div>
               <div class="stake-row">
-                <span class="stake-emoji happy">😊 嬉しい・得する</span>
+                <span class="stake-emoji happy">嬉しい・得する</span>
                 <p id="modal-down-happy">--</p>
               </div>
               <div class="stake-row">
-                <span class="stake-emoji sad">💦 悲しい・困る</span>
+                <span class="stake-emoji sad">悲しい・困る</span>
                 <p id="modal-down-sad">--</p>
               </div>
             </div>
@@ -358,14 +417,18 @@
 
         <!-- 7. 商品の歴史・背景ストーリー -->
         <div class="modal-history-box">
-          <h3 class="section-subtitle">🏛️ この商品の歴史・背景ストーリー</h3>
+          <h3 class="section-subtitle">
+            <span class="flat-ui-icon" data-ui-icon="history"></span><span>この商品の歴史・背景ストーリー</span>
+          </h3>
           <p id="modal-history-text">--</p>
         </div>
 
         <!-- 8. 価格の波及マップ -->
         <div class="modal-ripple-section">
           <div class="ripple-header">
-            <h3>🔗 価格の波及マップ（この商品が動くと影響を受ける売り場）</h3>
+            <h3>
+              <span class="flat-ui-icon" data-ui-icon="link"></span><span>価格の波及マップ（この商品が動くと影響を受ける売り場）</span>
+            </h3>
             <span class="ripple-hint">タップすると関連商品の図鑑へ移動します</span>
           </div>
           <div class="modal-ripple-list" id="modal-ripple-list"></div>

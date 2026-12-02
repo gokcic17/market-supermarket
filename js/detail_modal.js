@@ -1,6 +1,6 @@
 /**
  * detail_modal.js
- * 商品詳細図鑑モーダル（前後品目スワイプ切替・オンデマンド365日グラフ・68px市況ちゃん・検証フラグ表示）
+ * 商品詳細図鑑モーダル（PC・スマホ両対応スワイプ切替・オンデマンド365日グラフ・市況ちゃん・検証フラグ表示）
  */
 
 window.DetailModal = (function () {
@@ -96,7 +96,7 @@ window.DetailModal = (function () {
     const targetId = currentItem.id;
     const container = document.getElementById("svg-chart-container");
     if (container) {
-      container.innerHTML = '<div style="padding:36px;text-align:center;color:#6B7280;font-size:0.82rem;">📈 365日履歴データを読み込み中...</div>';
+      container.innerHTML = '<div style="padding:36px;text-align:center;color:#64748B;font-size:0.82rem;">365日履歴データを読み込み中...</div>';
     }
 
     const hist = await loadItemHistory(targetId);
@@ -148,7 +148,7 @@ window.DetailModal = (function () {
     if (navHistory.length > 0) {
       const prevItem = allItemsMap[navHistory[navHistory.length - 1]];
       backBtn.hidden = false;
-      backBtn.textContent = "↩ " + (prevItem ? prevItem.short_name : "波及元") + "に戻る";
+      backBtn.textContent = (prevItem ? prevItem.short_name : "波及元") + "に戻る";
     } else {
       backBtn.hidden = true;
     }
@@ -170,7 +170,6 @@ window.DetailModal = (function () {
 
     document.getElementById("modal-item-name").textContent = item.name;
 
-    // 大きめ市況ちゃん（68px）＋ 店員メモ ＋ 乖離検証メモ
     const c1d = item.change_pct ? (item.change_pct["1d"] || 0) : 0;
     const mascotMood = c1d >= 1.5 ? "shock" : c1d <= -1.5 ? "sad" : "happy";
     const mascotSlot = document.getElementById("modal-mascot-svg");
@@ -184,18 +183,17 @@ window.DetailModal = (function () {
     const notes = item.checks && Array.isArray(item.checks.notes) ? item.checks.notes : [];
     if (checkNotesEl) {
       checkNotesEl.innerHTML = notes.map(function (n) {
-        return '<span class="check-note-pill">⚠️ ' + n + "</span>";
+        return '<span class="check-note-pill">注意: ' + n + "</span>";
       }).join("");
     }
 
-    // ダイナミック代表選出の補足表示
     const proxyBox = document.getElementById("modal-proxy-info-box");
     if (proxyBox) {
       const pg = item.proxy_group;
       const pInfo = pg ? dynamicProxiesMap[pg] : null;
       if (pInfo && pInfo.selected_id === item.id) {
         proxyBox.hidden = false;
-        proxyBox.innerHTML = "🏅 <strong>本日のセクター注目代表に自動選出中：</strong> " + pInfo.reason;
+        proxyBox.innerHTML = "<strong>本日のセクター注目代表に自動選出中：</strong> " + pInfo.reason;
       } else {
         proxyBox.hidden = true;
       }
@@ -278,7 +276,7 @@ window.DetailModal = (function () {
       .filter(Boolean);
 
     rippleContainer.innerHTML = linkedItems.length === 0
-      ? '<span style="font-size:0.82rem;color:#6B7280;">関連品目データはありません</span>'
+      ? '<span style="font-size:0.82rem;color:#64748B;">関連品目データはありません</span>'
       : linkedItems.map(function (rel) {
           const r1d = rel.change_pct ? rel.change_pct["1d"] : 0;
           return (
@@ -326,33 +324,52 @@ window.DetailModal = (function () {
 
     let startX = 0;
     let startY = 0;
-    let ignoreSwipe = false;
+    let tracking = false;
 
-    surface.addEventListener("touchstart", function (e) {
-      if (!e.touches || e.touches.length !== 1) return;
-      // SVGグラフ操作中のタッチはスワイプ遷移から除外
-      if (e.target.closest(".svg-chart-container")) {
-        ignoreSwipe = true;
+    const handleStart = function (x, y, target) {
+      if (target && target.closest(".svg-chart-container, button, a, input")) {
+        tracking = false;
         return;
       }
-      ignoreSwipe = false;
-      startX = e.touches[0].clientX;
-      startY = e.touches[0].clientY;
-    }, { passive: true });
+      tracking = true;
+      startX = x;
+      startY = y;
+    };
 
-    surface.addEventListener("touchend", function (e) {
-      if (ignoreSwipe || !e.changedTouches || e.changedTouches.length !== 1) return;
-      const dx = e.changedTouches[0].clientX - startX;
-      const dy = e.changedTouches[0].clientY - startY;
-      // 横移動量が縦移動量より大きく、かつ54px以上のときのみ前後品目へ移動
-      if (Math.abs(dx) > 54 && Math.abs(dx) > Math.abs(dy) * 1.35) {
+    const handleEnd = function (x, y) {
+      if (!tracking) return;
+      tracking = false;
+      const dx = x - startX;
+      const dy = y - startY;
+      if (Math.abs(dx) >= 42 && Math.abs(dx) > Math.abs(dy) * 1.15) {
         if (dx < 0) {
-          stepAdjacentItem(1);  // 左スワイプで次の品目
+          stepAdjacentItem(1);
         } else {
-          stepAdjacentItem(-1); // 右スワイプで前の品目
+          stepAdjacentItem(-1);
         }
       }
-    }, { passive: true });
+    };
+
+    if (window.PointerEvent) {
+      surface.addEventListener("pointerdown", function (e) {
+        handleStart(e.clientX, e.clientY, e.target);
+      });
+      surface.addEventListener("pointerup", function (e) {
+        handleEnd(e.clientX, e.clientY);
+      });
+      surface.addEventListener("pointercancel", function () {
+        tracking = false;
+      });
+    } else {
+      surface.addEventListener("touchstart", function (e) {
+        if (!e.touches || e.touches.length !== 1) return;
+        handleStart(e.touches[0].clientX, e.touches[0].clientY, e.target);
+      }, { passive: true });
+      surface.addEventListener("touchend", function (e) {
+        if (!e.changedTouches || e.changedTouches.length !== 1) return;
+        handleEnd(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+      }, { passive: true });
+    }
   }
 
   function initEvents() {

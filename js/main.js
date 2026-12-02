@@ -1,6 +1,6 @@
 /**
  * main.js
- * アプリケーション初期化・500品目サマリロード・9専門館切替＆スワイプ制御・乖離検証ステータス表示
+ * アプリケーション初期化・500品目サマリロード・9専門館切替（PC/スマホ共通イベント委譲）＆スワイプ制御
  */
 
 (function () {
@@ -26,7 +26,8 @@
     currency: "jpy",
     listScope: "all",
     listFilter: "all",
-    listSearch: ""
+    listSearch: "",
+    mascotTipOffset: 0
   };
 
   let marketSummaryData = null;
@@ -60,7 +61,10 @@
   function updateMascotCommentary(items) {
     const svgBox = document.getElementById("header-mascot-svg");
     const textBox = document.getElementById("header-mascot-text");
-    if (!svgBox || !textBox || !Array.isArray(items) || items.length === 0) return;
+    const hallSvgBox = document.getElementById("hall-mascot-svg");
+    const hallTextBox = document.getElementById("hall-mascot-text");
+
+    if (!Array.isArray(items) || items.length === 0) return;
 
     const tf = appState.timeframe;
     const cleanItems = items.filter(function (it) {
@@ -89,9 +93,11 @@
     }
 
     if (window.ShikyoMascot) {
-      svgBox.innerHTML = window.ShikyoMascot.getSvg(mood, 50);
+      if (svgBox) svgBox.innerHTML = window.ShikyoMascot.getSvg(mood, 48);
+      if (hallSvgBox) hallSvgBox.innerHTML = window.ShikyoMascot.getSvg(mood, 46);
+      if (hallTextBox) hallTextBox.textContent = window.ShikyoMascot.getHallGuide(appState.hall, appState.mascotTipOffset);
     }
-    textBox.textContent = msg;
+    if (textBox) textBox.textContent = msg;
   }
 
   function updateHeaderMeta(meta, items) {
@@ -139,9 +145,23 @@
     refreshView();
   }
 
-  function switchHall(hallId) {
+  function switchHall(hallId, shouldScrollToMap) {
     if (HALL_ORDER.indexOf(hallId) === -1) return;
     appState.hall = hallId;
+
+    // リスト表示中だった場合はマップ表示へ戻す
+    if (appState.viewTab !== "map") {
+      appState.viewTab = "map";
+      document.querySelectorAll(".view-tab-btn").forEach(function (btn) {
+        const isActive = btn.getAttribute("data-view-tab") === "map";
+        btn.classList.toggle("active", isActive);
+        btn.setAttribute("aria-selected", String(isActive));
+      });
+      const mapPanel = document.getElementById("view-panel-map");
+      const listPanel = document.getElementById("view-panel-list");
+      if (mapPanel) mapPanel.hidden = false;
+      if (listPanel) listPanel.hidden = true;
+    }
 
     let activeBtn = null;
     document.querySelectorAll(".hall-tab").forEach(function (b) {
@@ -156,12 +176,19 @@
     }
 
     refreshView();
+
+    if (shouldScrollToMap) {
+      const mapPanel = document.getElementById("view-panel-map");
+      if (mapPanel && mapPanel.scrollIntoView) {
+        mapPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
   }
 
   function stepHall(delta) {
     const idx = HALL_ORDER.indexOf(appState.hall);
     const nextIdx = (idx + delta + HALL_ORDER.length) % HALL_ORDER.length;
-    switchHall(HALL_ORDER[nextIdx]);
+    switchHall(HALL_ORDER[nextIdx], false);
   }
 
   function refreshView() {
@@ -175,101 +202,178 @@
   }
 
   function bindMapSwipeGesture() {
-    const mapZone = document.getElementById("store-blueprint");
-    if (!mapZone) return;
+    // ビューポート全体（見出し〜マップ本体）で横スワイプ／ドラッグを捕捉
+    const swipeTarget = document.getElementById("view-panel-map") || document.getElementById("store-blueprint");
+    if (!swipeTarget) return;
 
     let startX = 0;
     let startY = 0;
+    let tracking = false;
 
-    mapZone.addEventListener("touchstart", function (e) {
-      if (!e.touches || e.touches.length !== 1) return;
-      startX = e.touches[0].clientX;
-      startY = e.touches[0].clientY;
-    }, { passive: true });
+    const onStart = function (x, y, target) {
+      // 横スクロールバー領域での操作は除外
+      if (target && target.closest(".hall-tabs-scroll, input, select, textarea")) {
+        tracking = false;
+        return;
+      }
+      tracking = true;
+      startX = x;
+      startY = y;
+    };
 
-    mapZone.addEventListener("touchend", function (e) {
-      if (!e.changedTouches || e.changedTouches.length !== 1) return;
-      const dx = e.changedTouches[0].clientX - startX;
-      const dy = e.changedTouches[0].clientY - startY;
-      // 縦スクロール誤爆を防ぐため、横移動量が縦移動量の1.4倍以上かつ60px以上のときのみ隣館へ移動
-      if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+    const onEnd = function (x, y) {
+      if (!tracking) return;
+      tracking = false;
+      const dx = x - startX;
+      const dy = y - startY;
+      // 42px以上の横移動かつ縦スクロールより明確に横方向の場合に隣館へ移動
+      if (Math.abs(dx) >= 42 && Math.abs(dx) > Math.abs(dy) * 1.15) {
         if (dx < 0) {
-          stepHall(1);  // 左スワイプで次の館へ
+          stepHall(1);
         } else {
-          stepHall(-1); // 右スワイプで前の館へ
+          stepHall(-1);
         }
       }
-    }, { passive: true });
+    };
+
+    if (window.PointerEvent) {
+      swipeTarget.addEventListener("pointerdown", function (e) {
+        if (e.pointerType === "mouse" && e.button !== 0) return;
+        onStart(e.clientX, e.clientY, e.target);
+      });
+      swipeTarget.addEventListener("pointerup", function (e) {
+        onEnd(e.clientX, e.clientY);
+      });
+      swipeTarget.addEventListener("pointercancel", function () {
+        tracking = false;
+      });
+    } else {
+      swipeTarget.addEventListener("touchstart", function (e) {
+        if (!e.touches || e.touches.length !== 1) return;
+        onStart(e.touches[0].clientX, e.touches[0].clientY, e.target);
+      }, { passive: true });
+      swipeTarget.addEventListener("touchend", function (e) {
+        if (!e.changedTouches || e.changedTouches.length !== 1) return;
+        onEnd(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+      }, { passive: true });
+    }
   }
 
   function bindControls() {
-    document.querySelectorAll(".view-tab-btn").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        const tabId = btn.getAttribute("data-view-tab");
+    // すべてのクリック操作をdocumentレベルのイベント委譲に統一（PC/スマホ・動的再描画後も100%反応）
+    document.addEventListener("click", function (e) {
+      const target = e.target;
+      if (!(target instanceof Element)) return;
+
+      // 1. ビュー切替タブ
+      const viewTabBtn = target.closest("[data-view-tab]");
+      if (viewTabBtn) {
+        const tabId = viewTabBtn.getAttribute("data-view-tab");
         if (tabId) switchViewTab(tabId);
-      });
-    });
+        return;
+      }
 
-    document.querySelectorAll(".hall-tab").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        const hall = btn.getAttribute("data-hall");
-        if (hall) switchHall(hall);
-      });
-    });
+      // 2. 上部9専門館タブ
+      const hallTabBtn = target.closest("[data-hall]");
+      if (hallTabBtn) {
+        const hall = hallTabBtn.getAttribute("data-hall");
+        if (hall) switchHall(hall, false);
+        return;
+      }
 
-    const prevHallBtn = document.getElementById("prev-hall-btn");
-    const nextHallBtn = document.getElementById("next-hall-btn");
-    if (prevHallBtn) prevHallBtn.addEventListener("click", function () { stepHall(-1); });
-    if (nextHallBtn) nextHallBtn.addEventListener("click", function () { stepHall(1); });
+      // 3. 館内直通ジャンプボタン（コモディティ館などへの遷移ボタン）
+      const jumpHallBtn = target.closest("[data-jump-hall]");
+      if (jumpHallBtn) {
+        e.preventDefault();
+        const targetHall = jumpHallBtn.getAttribute("data-jump-hall");
+        if (targetHall) switchHall(targetHall, true);
+        return;
+      }
 
-    document.querySelectorAll("[data-floor]").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        appState.floor = btn.getAttribute("data-floor") || "all";
+      // 4. 前後の館ボタン
+      if (target.closest("#prev-hall-btn")) {
+        stepHall(-1);
+        return;
+      }
+      if (target.closest("#next-hall-btn")) {
+        stepHall(1);
+        return;
+      }
+
+      // 5. 市況ちゃん豆知識切替
+      if (target.closest("#next-mascot-tip-btn")) {
+        appState.mascotTipOffset += 1;
+        if (marketSummaryData && marketSummaryData.items) {
+          updateMascotCommentary(marketSummaryData.items);
+        }
+        return;
+      }
+
+      // 6. フロア・比較期間・通貨切替
+      const floorBtn = target.closest("[data-floor]");
+      if (floorBtn) {
+        appState.floor = floorBtn.getAttribute("data-floor") || "all";
         document.querySelectorAll("[data-floor]").forEach(function (b) {
-          b.classList.toggle("active", b === btn);
+          b.classList.toggle("active", b === floorBtn);
         });
         refreshView();
-      });
-    });
+        return;
+      }
 
-    document.querySelectorAll("[data-timeframe]").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        appState.timeframe = btn.getAttribute("data-timeframe") || "1d";
+      const tfBtn = target.closest("[data-timeframe]");
+      if (tfBtn) {
+        appState.timeframe = tfBtn.getAttribute("data-timeframe") || "1d";
         document.querySelectorAll("[data-timeframe]").forEach(function (b) {
-          b.classList.toggle("active", b === btn);
+          b.classList.toggle("active", b === tfBtn);
         });
         refreshView();
-      });
-    });
+        return;
+      }
 
-    document.querySelectorAll("[data-currency]").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        appState.currency = btn.getAttribute("data-currency") || "jpy";
+      const curBtn = target.closest("[data-currency]");
+      if (curBtn) {
+        appState.currency = curBtn.getAttribute("data-currency") || "jpy";
         document.querySelectorAll("[data-currency]").forEach(function (b) {
-          b.classList.toggle("active", b === btn);
+          b.classList.toggle("active", b === curBtn);
         });
         refreshView();
-      });
-    });
+        return;
+      }
 
-    document.querySelectorAll("[data-list-scope]").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        appState.listScope = btn.getAttribute("data-list-scope") || "all";
+      // 7. リストスコープ・フィルタ
+      const scopeBtn = target.closest("[data-list-scope]");
+      if (scopeBtn) {
+        appState.listScope = scopeBtn.getAttribute("data-list-scope") || "all";
         document.querySelectorAll("[data-list-scope]").forEach(function (b) {
-          b.classList.toggle("active", b === btn);
+          b.classList.toggle("active", b === scopeBtn);
         });
         refreshView();
-      });
-    });
+        return;
+      }
 
-    document.querySelectorAll("[data-list-filter]").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        appState.listFilter = btn.getAttribute("data-list-filter") || "all";
+      const filterBtn = target.closest("[data-list-filter]");
+      if (filterBtn) {
+        appState.listFilter = filterBtn.getAttribute("data-list-filter") || "all";
         document.querySelectorAll("[data-list-filter]").forEach(function (b) {
-          b.classList.toggle("active", b === btn);
+          b.classList.toggle("active", b === filterBtn);
         });
         refreshView();
-      });
+        return;
+      }
+
+      // 8. クイズへ移動
+      if (target.closest("#jump-to-quiz-btn")) {
+        const quizEl = document.getElementById("quiz-section");
+        if (quizEl) quizEl.scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
+      }
+
+      // 9. 品目詳細モーダル起動
+      const itemTrigger = target.closest("[data-item-id]");
+      if (itemTrigger) {
+        const itemId = itemTrigger.getAttribute("data-item-id");
+        if (itemId) window.DetailModal.open(itemId, appState.currency, false);
+      }
     });
 
     const searchInput = document.getElementById("catalog-search");
@@ -280,31 +384,13 @@
       });
     }
 
-    document.addEventListener("click", function (e) {
-      if (e.target.closest("#jump-to-quiz-btn")) {
-        const quizEl = document.getElementById("quiz-section");
-        if (quizEl) quizEl.scrollIntoView({ behavior: "smooth", block: "start" });
-        return;
-      }
-
-      const jumpHallBtn = e.target.closest("[data-jump-hall]");
-      if (jumpHallBtn) {
-        const targetHall = jumpHallBtn.getAttribute("data-jump-hall");
-        if (targetHall) switchHall(targetHall);
-        return;
-      }
-
-      const itemTrigger = e.target.closest("[data-item-id]");
-      if (itemTrigger) {
-        const itemId = itemTrigger.getAttribute("data-item-id");
-        if (itemId) window.DetailModal.open(itemId, appState.currency, false);
-      }
-    });
-
     bindMapSwipeGesture();
   }
 
   async function init() {
+    if (window.ShikyoMascot && window.ShikyoMascot.hydrateUiIcons) {
+      window.ShikyoMascot.hydrateUiIcons(document);
+    }
     window.DetailModal.initEvents();
     bindControls();
 
