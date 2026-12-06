@@ -219,6 +219,7 @@ window.DetailModal = (function () {
       { key: "1d", label: "前営業日比" },
       { key: "1w", label: "1週間比" },
       { key: "1m", label: "1ヶ月比" },
+      { key: "6m", label: "6ヶ月比" },
       { key: "1y", label: "1年前比" }
     ];
     changesGrid.innerHTML = periods.map(function (p) {

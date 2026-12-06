@@ -58,6 +58,139 @@
     }
   }
 
+  const ZONE_LABELS = {
+    base_energy: { floor: "1F", label: "為替・エネルギー基幹棚", role: "すべての輸入原価・電気・物流コストの土台" },
+    metal_materials: { floor: "1F", label: "金属・建材棚", role: "景気・インフラ先行指標" },
+    food_agro: { floor: "1F", label: "穀物・食料棚", role: "食卓・飼料の川上原価" },
+    jp_macro_finance: { floor: "2F", label: "日本株・金利・商社島", role: "日本経済全体の株価・金利・資源恩恵" },
+    jp_infra_material: { floor: "2F", label: "国内鉄鋼・建設・物流島", role: "1F資材・燃料高の国内転嫁と荷動き" },
+    jp_life_tech: { floor: "2F", label: "電力・元売・食品・半導体島", role: "暮らしのインフラとAI成長産業" }
+  };
+
+  function enrichSixMonthChanges(items) {
+    if (!Array.isArray(items)) return;
+    const bundle = window.MARKET_HISTORY_BUNDLE || {};
+    items.forEach(function (it) {
+      if (!it.change_pct) it.change_pct = {};
+      if (typeof it.change_pct["6m"] === "number" && !isNaN(it.change_pct["6m"])) return;
+      const histObj = bundle[it.id];
+      const hist = histObj && Array.isArray(histObj.history) ? histObj.history : [];
+      if (hist.length >= 2) {
+        const latest = hist[hist.length - 1].jpy;
+        const idx = Math.max(0, hist.length - 1 - 126);
+        const base = hist[idx].jpy;
+        it.change_pct["6m"] = base ? Number((((latest - base) / base) * 100).toFixed(2)) : 0;
+      } else {
+        it.change_pct["6m"] = 0;
+      }
+    });
+  }
+
+  function buildMain35SnapshotPayload() {
+    const meta = (marketSummaryData && marketSummaryData.meta) || {};
+    const allItems = (marketSummaryData && marketSummaryData.items) || [];
+    const main35Items = allItems.filter(function (it) { return Boolean(it.is_main_map); });
+
+    const byZone = {};
+    Object.keys(ZONE_LABELS).forEach(function (zKey) {
+      byZone[zKey] = {
+        floor: ZONE_LABELS[zKey].floor,
+        shelf_name: ZONE_LABELS[zKey].label,
+        economic_role: ZONE_LABELS[zKey].role,
+        items: []
+      };
+    });
+
+    main35Items.forEach(function (it) {
+      const cp = it.change_pct || {};
+      const entry = {
+        id: it.id,
+        name: it.name,
+        short_name: it.short_name,
+        ticker: it.ticker,
+        floor: it.floor,
+        zone: it.zone,
+        category: it.category,
+        latest_date: it.latest_date,
+        price_jpy: it.price_jpy,
+        unit_label: it.unit_label,
+        price_raw: it.price_raw,
+        raw_unit_label: it.raw_unit_label,
+        change_pct: {
+          "1d": cp["1d"] !== undefined ? cp["1d"] : 0,
+          "1w": cp["1w"] !== undefined ? cp["1w"] : 0,
+          "1m": cp["1m"] !== undefined ? cp["1m"] : 0,
+          "6m": cp["6m"] !== undefined ? cp["6m"] : 0,
+          "1y": cp["1y"] !== undefined ? cp["1y"] : 0
+        },
+        range_1y: it.stats_1y || null,
+        flags: (it.checks && it.checks.flags) || [],
+        notes: (it.checks && it.checks.notes) || []
+      };
+      if (byZone[it.zone]) {
+        byZone[it.zone].items.push(entry);
+      }
+    });
+
+    return {
+      schema: "market_supermarket_main35_snapshot_v1",
+      exported_at: new Date().toISOString(),
+      market_meta: {
+        latest_business_date: meta.latest_business_date || "",
+        updated_at: meta.updated_at || "",
+        usdjpy_latest: meta.usdjpy_latest || null,
+        mode: meta.mode || "live"
+      },
+      timeframes: ["1d", "1w", "1m", "6m", "1y"],
+      item_count: main35Items.length,
+      shelves: byZone
+    };
+  }
+
+  function downloadMain35Json() {
+    if (!marketSummaryData) return;
+    const payload = buildMain35SnapshotPayload();
+    const dateTag = (payload.market_meta.latest_business_date || "snapshot").replace(/[^0-9-]/g, "");
+    const filename = "main35_5periods_" + dateTag + ".json";
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+
+  async function copyMain35Json() {
+    if (!marketSummaryData) return;
+    const payload = buildMain35SnapshotPayload();
+    const jsonText = JSON.stringify(payload, null, 2);
+    const labelEl = document.getElementById("copy-main35-label");
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(jsonText);
+      } else {
+        const ta = document.createElement("textarea");
+        ta.value = jsonText;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+      }
+      if (labelEl) {
+        labelEl.textContent = "コピー完了";
+        setTimeout(function () { labelEl.textContent = "JSONコピー"; }, 1800);
+      }
+    } catch (err) {
+      if (labelEl) {
+        labelEl.textContent = "コピー失敗";
+        setTimeout(function () { labelEl.textContent = "JSONコピー"; }, 1800);
+      }
+    }
+  }
+
   function updateMascotCommentary(items) {
     const svgBox = document.getElementById("header-mascot-svg");
     const textBox = document.getElementById("header-mascot-text");
@@ -361,7 +494,17 @@
         return;
       }
 
-      // 8. クイズへ移動
+      // 8. 本館35品目 JSONダウンロード／コピー
+      if (target.closest("#btn-download-main35-json")) {
+        downloadMain35Json();
+        return;
+      }
+      if (target.closest("#btn-copy-main35-json")) {
+        copyMain35Json();
+        return;
+      }
+
+      // 9. クイズへ移動
       if (target.closest("#jump-to-quiz-btn")) {
         const quizEl = document.getElementById("quiz-section");
         if (quizEl) quizEl.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -398,6 +541,7 @@
       const results = await Promise.all([loadMarketSummaryData(), loadQuizMasterData()]);
       marketSummaryData = results[0];
       quizMasterData = results[1];
+      enrichSixMonthChanges(marketSummaryData.items);
 
       window.DetailModal.setCatalogData(
         marketSummaryData.items,

@@ -101,7 +101,7 @@ window.FloorMapRenderer = (function () {
     if (timeframe === "1d" && item.badge) {
       return { pct: pct, tone: item.badge.type, seal: item.badge.label };
     }
-    const factor = timeframe === "1w" ? 1.8 : timeframe === "1m" ? 3.2 : 6.0;
+    const factor = timeframe === "1w" ? 1.8 : timeframe === "1m" ? 3.2 : timeframe === "6m" ? 4.8 : 6.0;
     if (pct <= -2.5 * factor) return { pct: pct, tone: "bargain", seal: "大特価" };
     if (pct <= -1.0 * factor) return { pct: pct, tone: "discount", seal: "値下がり" };
     if (pct >= 2.5 * factor) return { pct: pct, tone: "surge", seal: "高騰警報" };
@@ -305,6 +305,8 @@ window.FloorMapRenderer = (function () {
     document.getElementById("map-store-desc").textContent = info.desc;
 
     renderQuickHallStrip(state.hall);
+    const exportBar = document.getElementById("main35-export-bar");
+    if (exportBar) exportBar.hidden = (state.hall !== "main_35");
     renderProxyBanner(dynamicProxies, state.hall);
 
     const blueprint = document.getElementById("store-blueprint");

@@ -1020,3 +1020,63 @@
   .cell-name { font-size: 0.68rem; }
   .cell-pct { font-size: 0.64rem; }
 }
+
+/* 解析用JSON出力バー */
+.export-json-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: #F1F5F9;
+  border: 1.5px solid var(--border-dark);
+  border-radius: var(--radius-md);
+  padding: 6px 10px;
+  margin-bottom: 8px;
+}
+
+.export-json-bar[hidden] {
+  display: none;
+}
+
+.export-json-info {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+.export-json-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.export-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: #FFFFFF;
+  border: 1.5px solid var(--border-dark);
+  border-radius: var(--radius-pill);
+  padding: 4px 11px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+.export-btn:hover {
+  background: var(--pop-yellow);
+}
+
+.export-btn-primary {
+  background: var(--border-dark);
+  color: #FFFFFF;
+}
+
+.export-btn-primary:hover {
+  background: #1E293B;
+  color: #FFFFFF;
+}

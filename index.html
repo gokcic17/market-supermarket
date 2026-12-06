@@ -112,6 +112,7 @@
             <button type="button" class="seg-btn active" data-timeframe="1d">直近(1日)</button>
             <button type="button" class="seg-btn" data-timeframe="1w">1週間</button>
             <button type="button" class="seg-btn" data-timeframe="1m">1ヶ月</button>
+            <button type="button" class="seg-btn" data-timeframe="6m">6ヶ月</button>
             <button type="button" class="seg-btn" data-timeframe="1y">1年</button>
           </div>
 
@@ -172,6 +173,22 @@
 
       <!-- 専門館直通クイックバー（PC・スマホ両対応） -->
       <div class="hall-quick-strip" id="hall-quick-strip" aria-label="専門館クイック移動"></div>
+
+      <!-- 本館35品目・解析用JSON出力バー（5期間・棚構造付き） -->
+      <div class="export-json-bar" id="main35-export-bar">
+        <div class="export-json-info">
+          <span class="flat-ui-icon" data-ui-icon="box"></span>
+          <span>解析用JSON（中核35品目・1日/1週/1ヶ月/6ヶ月/1年＋棚配置）</span>
+        </div>
+        <div class="export-json-actions">
+          <button type="button" class="export-btn export-btn-primary" id="btn-download-main35-json">
+            <span class="flat-ui-icon" data-ui-icon="download"></span><span>JSON保存</span>
+          </button>
+          <button type="button" class="export-btn" id="btn-copy-main35-json">
+            <span class="flat-ui-icon" data-ui-icon="copy"></span><span id="copy-main35-label">JSONコピー</span>
+          </button>
+        </div>
+      </div>
 
       <!-- 市況ちゃん・フロア解説実況バー -->
       <div class="hall-mascot-brief" id="hall-mascot-brief">

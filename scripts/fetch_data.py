@@ -240,6 +240,7 @@ def build_item_records(item_cfg, raw_records, usdjpy_map, fallback_usdjpy, today
     c_1d = compute_change_pct(jpy_series, 1)
     c_1w = compute_change_pct(jpy_series, 5)
     c_1m = compute_change_pct(jpy_series, 21)
+    c_6m = compute_change_pct(jpy_series, 126)
     c_1y = compute_change_pct(jpy_series, 252)
     raw_c_1d = compute_change_pct(raw_series, 1)
 
@@ -274,7 +275,7 @@ def build_item_records(item_cfg, raw_records, usdjpy_map, fallback_usdjpy, today
         "price_jpy": jpy_series[-1],
         "prev_price_jpy": jpy_series[-2] if len(jpy_series) >= 2 else jpy_series[-1],
         "price_raw": raw_series[-1],
-        "change_pct": {"1d": c_1d, "1w": c_1w, "1m": c_1m, "1y": c_1y},
+        "change_pct": {"1d": c_1d, "1w": c_1w, "1m": c_1m, "6m": c_6m, "1y": c_1y},
         "raw_change_1d": raw_c_1d,
         "stats_1y": {"min_jpy": min_1y, "max_jpy": max_1y, "range_pos": range_pos_1y},
         "badge": badge,
